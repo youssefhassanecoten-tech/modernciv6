@@ -59,6 +59,13 @@ Note: `build_v2.py`, `build_pc.py`, icon extraction and `local_db.py` read the
 reference data from `reference/civ6/` and the phone OBB backup at
 `D:\civ6_phone\com.netflix.NGP.Civilization6\`; those folders are not in git.
 
+## GitHub Releases
+
+* **Phone update bundle `v0.3.0-phone-preview`** — `modernCIV_phone_update.zip` (latest `overlay.zip` + ADB installer + Shizuku script), raw `overlay.zip`, `SHA256.txt`:
+  https://github.com/youssefhassanecoten-tech/modernciv6/releases/tag/v0.3.0-phone-preview
+* **PC mod preview `v0.2.0-pc-preview`** — `modernCIV_pc.zip`:
+  https://github.com/youssefhassanecoten-tech/modernciv6/releases/tag/v0.2.0-pc-preview
+
 ## Deploy (Android phone, when reachable)
 
 ```powershell
