@@ -1,6 +1,6 @@
 # Broken Arrow Units - Roster (auto-generated)
 
-Total: 76 units (US 38 / RU 38)
+Total: 80 units (US 40 / RU 40)
 
 ## USA faction
 
@@ -19,7 +19,9 @@ Total: 76 units (US 38 / RU 38)
 | US Marines | infantry | 2 | SATELLITES | 88 | - | - | - | - | 3 | 650 | 8 | Oil |
 | Green Berets | specops | 1 | PLASTICS | 64 | 76 | 2 | - | - | 3 | 520 | 7 | Oil |
 | Delta Force | specops | 2 | ROBOTICS | 74 | 86 | 2 | - | - | 3 | 620 | 8 | Oil |
-| M240 Machine Gun Team | mg | 2 | ADVANCED_BALLISTICS | 58 | 78 | 1 | - | - | 2 | 470 | 6 | Oil |
+| M60 Machine Gun Team | mg | 1 | REPLACEABLE_PARTS | 55 | 78 | 2 | - | - | 2 | 440 | 5 | Oil |
+| M240 Machine Gun Team | mg | 2 | ADVANCED_BALLISTICS | 65 | 88 | 2 | - | - | 2 | 520 | 6 | Oil |
+| M250 NGSW-AR Team | mg | 3 | ROBOTICS | 74 | 98 | 2 | - | - | 2 | 610 | 7 | Oil |
 | Javelin Team | atgm | 1 | CHEMISTRY | 52 | 76 | 1 | - | - | 2 | 400 | 4 | Oil |
 | TOW Team | atgm | 2 | COMPOSITES | 62 | 88 | 1 | - | - | 2 | 520 | 5 | Oil |
 | M163 PIVADS | shorad | 1 | ADVANCED_BALLISTICS | 58 | 70 | 1 | - | 92 | 3 | 460 | 5 | Oil |
@@ -62,7 +64,9 @@ Total: 76 units (US 38 / RU 38)
 | VDV Air Assault | infantry | 2 | SATELLITES | 88 | - | - | - | - | 3 | 650 | 8 | Oil |
 | Spetsnaz GRU | specops | 1 | PLASTICS | 64 | 76 | 2 | - | - | 3 | 520 | 7 | Oil |
 | Spetsnaz Alpha | specops | 2 | ROBOTICS | 74 | 86 | 2 | - | - | 3 | 620 | 8 | Oil |
-| PKP Pecheneg Team | mg | 2 | ADVANCED_BALLISTICS | 58 | 78 | 1 | - | - | 2 | 470 | 6 | Oil |
+| PKM Machine Gun Team | mg | 1 | REPLACEABLE_PARTS | 55 | 78 | 2 | - | - | 2 | 440 | 5 | Oil |
+| PKP Pecheneg Team | mg | 2 | ADVANCED_BALLISTICS | 65 | 88 | 2 | - | - | 2 | 520 | 6 | Oil |
+| Kord Machine Gun Team | mg | 3 | ROBOTICS | 74 | 98 | 2 | - | - | 2 | 610 | 7 | Oil |
 | Metis Team | atgm | 1 | CHEMISTRY | 52 | 76 | 1 | - | - | 2 | 400 | 4 | Oil |
 | Kornet Team | atgm | 2 | COMPOSITES | 62 | 88 | 1 | - | - | 2 | 520 | 5 | Oil |
 | ZSU-23-4 Shilka | shorad | 1 | ADVANCED_BALLISTICS | 58 | 70 | 1 | - | 92 | 3 | 460 | 5 | Oil |

@@ -1,7 +1,7 @@
 {
- "phase": "Build 4: fixed description newline glyphs; build loaded cleanly in production screen (SPG/SAM/SHORAD/MLRS rows + promo class shown)",
- "pct": 96,
- "note": "waiting on you: play/test; remaining=UI category tabs (Lua), improvements/cargo lifts, composite attacks, modernCIV bundle",
+ "phase": "Build 7 (PC): standard Civ VI PC mod builder (build/modernCIV + zip), 80 units with Ranged MG line, SQLite-validated; GitHub repo initialized",
+ "pct": 97,
+ "note": "PC mod generated; first-run test in desktop Civ VI pending (no PC install here); phone overlay rebuilt locally but not pushed (phone away)",
  "checks": [
   [
    "design",
@@ -162,7 +162,11 @@
   [
    "14:03:03",
    "Build 4: fixed description newline glyphs; build loaded cleanly in production screen (SPG/SAM/SHORAD/MLRS rows + promo class shown) (96%) waiting on you: play/test; remaining=UI category tabs (Lua), improvements/cargo lifts, composite attacks, modernCIV bundle"
+  ],
+  [
+   "15:16:34",
+   "Build 7 (PC): standard Civ VI PC mod builder (build/modernCIV + zip), 80 units with Ranged MG line, SQLite-validated; GitHub repo initialized (97%) PC mod generated; first-run test in desktop Civ VI pending (no PC install here); phone overlay rebuilt locally but not pushed (phone away)"
   ]
  ],
- "updated": "2026-12-21T14:03:03"
+ "updated": "2026-12-21T15:16:34"
 }

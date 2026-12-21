@@ -140,12 +140,22 @@ def build_roster():
                    ai=["UNITAI_COMBAT", "UNITAI_EXPLORE", "UNITTYPE_RANGED", "UNITTYPE_LAND_COMBAT"],
                    upgrade=("UNIT_BA_%s_SPEC_2" % ("US" if fac == USA else "RU")) if i == 0 else None))
 
-    # =============================================================== MACHINE GUN TEAM
-    for fac, name, icon in ((USA, "M240 Machine Gun Team", "US_MECH_MMG"), (RU, "PKP Pecheneg Team", "RU_PKP")):
-        add(_u(fac, "MG_1", name, icon, "mg", 2, tech="TECH_ADVANCED_BALLISTICS", cost=470, maint=6,
-               moves=2, cs=58, rc=78, range=1, promo="PROMOTION_CLASS_SUPPORT", art="UNIT_MACHINE_GUN",
-               abilities=[A_INFO_MG, A_ARMOR_SUPPORT] + GROUND_LINK,
-               tags=["CLASS_BA_INFANTRY"], ai=["UNITAI_COMBAT", "UNITTYPE_RANGED", "UNITTYPE_LAND_COMBAT"]))
+    # =============================================================== RANGED: MACHINE GUN TEAMS
+    # Modern/Atomic/Information ranged line (vanilla Ranged promotion class, Range 2).
+    mg_stats = [(55, 78, 440, 5), (65, 88, 520, 6), (74, 98, 610, 7)]  # cs, rc, cost, maint
+    mg_techs = ["TECH_REPLACEABLE_PARTS", "TECH_ADVANCED_BALLISTICS", "TECH_ROBOTICS"]
+    for fac, names, icons in (
+        (USA, ["M60 Machine Gun Team", "M240 Machine Gun Team", "M250 NGSW-AR Team"], ["US_MECH_MMG"] * 3),
+        (RU, ["PKM Machine Gun Team", "PKP Pecheneg Team", "Kord Machine Gun Team"], ["RU_PKP"] * 3),
+    ):
+        for i, (cs, rc, cost, maint) in enumerate(mg_stats):
+            add(_u(fac, "MG_%d" % (i + 1), names[i], icons[i], "mg", i + 1,
+                   tech=mg_techs[i], cost=cost, maint=maint, moves=2, cs=cs, rc=rc, range=2,
+                   promo="PROMOTION_CLASS_RANGED", art="UNIT_MACHINE_GUN",
+                   abilities=[A_INFO_MG, A_ARMOR_SUPPORT] + GROUND_LINK,
+                   tags=["CLASS_RANGED", "CLASS_BA_INFANTRY"],
+                   ai=["UNITAI_COMBAT", "UNITTYPE_RANGED", "UNITTYPE_LAND_COMBAT"],
+                   upgrade=("UNIT_BA_%s_MG_%d" % ("US" if fac == USA else "RU", i + 2)) if i < 2 else None))
 
     # =============================================================== ATGM TEAMS
     atgm = [(52, 76, 400, 4, 2), (62, 88, 520, 5, 2)]

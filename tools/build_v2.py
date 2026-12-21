@@ -32,7 +32,7 @@ TRAIT_RU = "TRAIT_FACTION_RUSSIA"
 
 ROLE_LABEL = {
     "heavy_tank": "Heavy Tank", "light_tank": "Light Tank", "armored": "Armoured Vehicle",
-    "infantry": "Infantry", "specops": "Special Forces", "mg": "Machine Gun Team",
+    "infantry": "Infantry", "specops": "Special Forces", "mg": "Machine Gun Team (Ranged)",
     "atgm": "Anti-Tank Team", "shorad": "Short-Range Air Defense", "sam": "Long-Range SAM System",
     "spg": "Self-Propelled Gun", "mlrs": "Rocket Artillery", "recon": "Recon Vehicle",
     "drone": "Armed Recon Drone", "heli": "Attack Helicopter", "fighter": "Fighter", "bomber": "Bomber",
@@ -44,7 +44,7 @@ ROLE_FLAVOR = {
     "armored": "Infantry fighting vehicle that shreds enemy foot soldiers.",
     "infantry": "Standard line infantry squad.",
     "specops": "Elite special forces - stealthy, paradrop-capable raiders.",
-    "mg": "Heavy machine gun team that pins down infantry.",
+    "mg": "Modern ranged infantry team (Ranged promotion class) - fires from 2 tiles away and pins down enemy infantry.",
     "atgm": "Anti-tank guided missile team - deadly against armour.",
     "shorad": "Short-range air defense vehicle that shreds helicopters and drones.",
     "sam": "Long-range surface-to-air missile system that guards the skies.",
@@ -127,7 +127,7 @@ def patch_units_xml(orig_bytes):
         "infantry": ["CLASS_MELEE", "CLASS_BA_INFANTRY"],
         "specops": ["CLASS_RECON", "CLASS_PARADROP", "CLASS_SNIPER", "CLASS_STEALTH", "CLASS_REVEAL_STEALTH",
                     "CLASS_BA_INFANTRY", "CLASS_BA_RECON"],
-        "mg": ["CLASS_BA_INFANTRY"],
+        "mg": ["CLASS_RANGED", "CLASS_BA_INFANTRY"],
         "atgm": ["CLASS_BA_INFANTRY"],
         "shorad": ["CLASS_ANTI_AIR", "CLASS_SUPPORT"],
         "sam": ["CLASS_ANTI_AIR", "CLASS_SUPPORT"],
@@ -488,7 +488,7 @@ def build_text_rows():
         "Russian-aligned forces. Russian SAM systems gain +3 Combat Strength against aircraft and helicopters, and Russian rocket artillery costs 20% less to build.", others)
     # units (display names carry a [Category] prefix so the flat production list reads as groups)
     short = {"heavy_tank": "Heavy Tank", "light_tank": "Light Tank", "armored": "Armoured Vehicle",
-             "infantry": "Infantry", "specops": "Special Forces", "mg": "MG Team", "atgm": "ATGM Team",
+             "infantry": "Infantry", "specops": "Special Forces", "mg": "Ranged", "atgm": "ATGM Team",
              "shorad": "SHORAD", "sam": "SAM", "spg": "SPG", "mlrs": "MLRS", "recon": "Recon",
              "drone": "Drone", "heli": "Helicopter", "fighter": "Fighter", "bomber": "Bomber",
              "missile": "Missile"}

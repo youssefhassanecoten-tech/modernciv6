@@ -69,7 +69,9 @@ def apply_xml(con, text, label, patched_paths, errors):
                 if where is None or st is None or tag not in tables:
                     continue
                 conds = where.attrib
-                sets = {c.tag: (c.text or "") for c in st}
+                def _val(v):
+                    return 1 if v == "true" else (0 if v == "false" else v)
+                sets = {c.tag: _val(c.text or "") for c in st}
                 sql = 'UPDATE "%s" SET %s WHERE %s' % (tag, ",".join('"%s"=?' % c for c in sets), " AND ".join('"%s"=?' % c for c in conds))
                 try:
                     con.execute(sql, list(sets.values()) + list(conds.values()))
@@ -147,7 +149,8 @@ def main():
     print("tables:", len(tables))
 
     overlay_patched = {}
-    if os.path.exists(OVERLAY):
+    pc_mode = "--pc" in sys.argv
+    if os.path.exists(OVERLAY) and not pc_mode:
         z = zipfile.ZipFile(OVERLAY)
         for n in z.namelist():
             if n.startswith("Base/Assets/Gameplay/Data/") and n.endswith(".xml"):
@@ -174,6 +177,29 @@ def main():
         except ET.ParseError:
             pass
     print("files loaded:", nfiles)
+    if pc_mode:
+        pc_errors_before = len(errors)
+        for pc_name in ("Data/BA_Database.xml", "Data/BA_DLC_CivTraits.xml"):
+            pc_file = os.path.join(ROOT, "build", "modernCIV", pc_name)
+            apply_xml(con, open(pc_file, encoding="utf-8").read(), "PC_MOD:" + pc_name, overlay_patched, errors)
+        pc_errs = errors[pc_errors_before:]
+        print("PC MOD action applied: new SQL errors = %d" % len(pc_errs))
+        for e in pc_errs[:25]:
+            print("  PC-ERR", e)
+        pc_bad = []
+        for table, rowid, parent, fkid in con.execute("PRAGMA foreign_key_check"):
+            try:
+                vals = con.execute('SELECT * FROM "%s" WHERE rowid=?' % table, (rowid,)).fetchone()
+                s = " ".join(str(v) for v in vals)
+                if "BA_" in s or "FACTION" in s or "PROMOTION_BA_" in s or "PROMOTION_CLASS_BA_" in s:
+                    pc_bad.append((table, s[:110], parent))
+            except Exception:
+                pass
+        print("PC MOD FK violations on our rows:", len(pc_bad))
+        for x in pc_bad[:15]:
+            print("  PC-FK", x)
+        # recompute summary says ours only; exit marker for automation
+        print("PC MOD VALIDATION DONE")
     # foreign key check
     fk = list(con.execute("PRAGMA foreign_key_check"))
     # summarise

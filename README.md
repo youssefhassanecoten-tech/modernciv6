@@ -1,78 +1,85 @@
-# Broken Arrow x Civilization VI (Android / Netflix build) — injected overhaul
+# Broken Arrow x Civilization VI — modernCIV
 
-Android-friendly data injection of Broken Arrow style modern warfare into
-Sid Meier's Civilization VI (Netflix edition, v1.2.5, arm64).
-No APK patching, no mod-manager needed: everything ships inside a rebuilt
-`overlay.zip` (exact byte size of the original: 22,129,130 bytes) that the
-game layers over its OBB data.
+Two builds from one data source:
 
-## What is live
+| Build | What it is | Status |
+|---|---|---|
+| **Android / Netflix edition** | `build/overlay_modified.zip` — a byte-exact rebuilt `overlay.zip` (22,129,130 bytes) layered over the stock OBBs; no APK/OBB patching | Live-tested on phone (OnePlus, Civ VI Netflix v1.2.5) |
+| **PC (desktop Civ VI)** | `build/modernCIV/` + `build/modernCIV_pc.zip` — normal Gathering Storm mod folder (`UpdateDatabase` / `UpdateText` / `UpdateIcons` / `UpdateArt` / `ImportFiles`) | Generated + SQLite-validated; awaiting first run on a PC Civ VI install |
 
-* **76 units** (38 USA / 38 Russia) across Modern, Atomic and Information eras
-  - Tank branches (3 per era per faction): **Heavy Tank** (+12 CS vs tanks),
-    **Light Tank** (attacks twice), **Armoured Vehicle** (+10 CS vs infantry)
-  - Infantry, Special Forces (para-drop, stealth), MG teams, ATGM teams
-  - **Air defence split**: Long-range SAM (Patriot / S-300V4 / S-400) and
-    short-range SHORAD (PIVADS / Shilka / Tunguska / MADIS)
-  - SPG chain, MLRS chain, recon vehicles + armed drones, helicopters,
-    fighters, bombers, and **conventional (non-nuclear) missile batteries**
-    (ATACMS / Tochka-U -> HIMARS / Iskander-M -> HIMARS PrSM / Iskander-K),
-    based like aircraft at airstrips/aerodromes
-* **Factions** by real-life alignment (27 USA / 15 Russia, `tools/factions.py`):
-  shared traits `TRAIT_FACTION_USA` / `TRAIT_FACTION_RUSSIA` gate every unit.
-  Vanilla unique units (Redcoat, Sea Dog, ...) stay factionless.
-* **Abilities / auras**: combined-arms auras (Armor Support, Infantry Screen),
-  drone-link range bonuses (+2/+3/+4 ground, +3/+4/+5 air & missile artillery),
-  RU "Integrated Air Defense" doctrine, US extended aircraft range
-* **19 buildings** in Aerodrome, Encampment, Industrial Zone, Campus,
-  Commercial Hub, City Center, Harbor and Government Plaza
-  (incl. **National Command Authority**) with costs, upkeep, yields,
-  Great Person points and outer-defence values (`docs/ROSTER.md`)
-* **Custom Broken Arrow icons**: 71 BA silhouettes in 5 DDS atlases
-  (`ICON_ATLAS_BA_UNITS`, 8x9 grid) injected as loose DDS via the overlay
-* **Art definitions**: 70+ cloned unit art entries in `Base/ArtDefs/Units.artdef`
-* Vanilla Tank/Modern Armor/Infantry/... are removed from the build lists via
-  `CanTrain=0` updates; all text in English (Types_Text / Units_Text)
+## Content (both builds)
+
+* **80 units** (40 USA / 40 Russia) across Modern → Information eras:
+  * 3 tank branches: **Heavy Tank**, **Light Tank**, **Armoured Vehicle**
+  * Infantry, Special Forces (paradrop/stealth), ATGM teams, **3-tier Ranged machine-gun line** (Range 2, Ranged promotion class)
+  * Air defence split: Long-range **SAM** + short-range **SHORAD**
+  * **SPG** (shell) and **MLRS** (rocket) artillery chains
+  * Recon vehicles, armed drones, attack helicopters, fighters, bombers
+  * 6 **conventional (non-nuclear) missile batteries**: ATACMS → HIMARS → HIMARS PrSM / Tochka-U → Iskander-M → Iskander-K
+* **Factions by real-life alignment** (`tools/factions.py` / `factions.json`): 27 USA / 15 Russia. Shared traits `TRAIT_FACTION_USA` / `TRAIT_FACTION_RUSSIA` gate every BA unit; vanilla unique units stay factionless.
+* **26 abilities** including combined-arms auras (Armor Support, Infantry Screen), drone-link range tiers (+2/+3/+4 ground, +3/+4/+5 air/missile artillery), US extended aircraft range, Russian Integrated Air Defense & cheaper rockets, ATGM, MG anti-infantry, SAM/SHORAD, info abilities.
+* **19 buildings** across Aerodrome, Encampment, Industrial Zone, Campus, Commercial Hub, City Center, Harbor and Government Plaza — with yields, Great Person points, outer defence, production discounts toward unit classes, air slots (Drone Control Center), trained-unit refits (Tank Factory +50% XP, JTF paradrop, Helifactory +2 Move) and National Command Authority (+1 Military policy slot).
+* **5 dedicated promotion classes + 29 promotions**: Heavy Tank, Light Tank, Armoured Vehicle, Infantry + **Exoskeleton** tree (Assault / Juggernaut / Recon), Conventional Missile Battery.
+* **Broken Arrow icons**: 71 silhouettes packed into 5 DDS atlases (8×9 grid) for unit icons (and 80px sizes); buildings reuse vanilla icon atlases via new `IconDefinitions`.
+* **Unit ArtDefs**: 80 cloned `Units.artdef` elements mapped to fitting vanilla templates (missiles use the rocket-launcher rig, T1 SHORAD the AA-gun rig, etc.).
+* Vanilla modern units (Tank, Modern Armor, Infantry, Mech Infantry, AT Crew, Modern AT, Machine Gun, AA Gun, Mobile SAM, Spec Ops, Artillery, Rocket Artillery, Observation Balloon, Drone, Helicopter, Fighter, Jet Fighter, Bomber, Jet Bomber) are disabled via `CanTrain=false`.
+
+## Mobile overlay specifics
+
+* Overlay file must stay **exactly 22,129,130 bytes** (padded with `_overlay_pad.bin`; 16 stock hotfix entries dropped to make room: unused Australia localized hotfix audio + Poland scenario fallback art).
+* Injecting files: patched gameplay XML (`Units`, `UnitAbilities`, `UnitPromotions`, `Civilizations`, `Buildings`), 6 text files, 3 icon XMLs per platform, `Base/ArtDefs/Units.artdef`, plus new DDS atlases.
+* `Civ6Common.lua` (Base/Phone/Tablet) patched so loading screens only list each civ's own exclusive units, not all 40 faction units.
+* Validation: `python tools/local_db.py` → **0 row-level SQL errors** on our rows.
 
 ## Layout
 
 ```
-tools/             generators: factions.py, roster.py, abilities.py, buildings_data.py,
-                   build_v2.py (main builder), make_icons.py, extract_ba_icons.py,
-                   local_db.py (SQLite validation), progress.py (live status board)
-build/             overlay_modified.zip (padded to 22,129,130 bytes), icons/
-reference/         extracted Civ VI data, Broken Arrow icons & localisation
-mod/               early mod-folder attempt (not used by the Netflix build)
-docs/ROSTER.md     auto-generated roster + buildings sheet
-status.html/.json  live progress board (auto-refresh)
-D:\civ6_phone\     untouched originals pulled from the phone (restore source)
+tools/          generators: roster.py, abilities.py, buildings_data.py, factions.py,
+                build_v2.py (Android overlay), build_pc.py (PC mod), make_icons.py,
+                gen_doc.py, local_db.py (SQLite validation), progress.py, ts_proxy.py (local Tailscale forwarder)
+build/          overlay_modified.zip, modernCIV/ (PC mod folder), modernCIV_pc.zip, icons/
+reference/      extracted Civ VI data, Broken Arrow icons & localisation (git-ignored, not redistributed)
+docs/           ROSTER.md, PC_VERSION.md
+status.html/json live progress board
+D:\civ6_phone\  pristine OBB/overlay originals pulled from the phone (restore source)
 ```
 
 ## Rebuild
 
+```powershell
+python tools\make_icons.py     # Broken Arrow silhouettes -> DDS atlases
+python tools\build_v2.py       # Android overlay -> build\overlay_modified.zip
+python tools\build_pc.py       # PC mod -> build\modernCIV\ + build\modernCIV_pc.zip
+python tools\gen_doc.py        # docs\ROSTER.md
+python tools\local_db.py       # validate overlay rows
+python tools\local_db.py --pc  # validate PC mod UpdateDatabase action
 ```
-python tools/make_icons.py        # silhouettes -> DDS atlases
-python tools/build_v2.py          # builds build/overlay_modified.zip
-python tools/local_db.py          # optional SQLite schema validation
+
+Note: `build_v2.py`, `build_pc.py`, icon extraction and `local_db.py` read the
+reference data from `reference/civ6/` and the phone OBB backup at
+`D:\civ6_phone\com.netflix.NGP.Civilization6\`; those folders are not in git.
+
+## Deploy (Android phone, when reachable)
+
+```powershell
+adb -s 192.168.1.170:39669 push build\overlay_modified.zip /sdcard/Android/obb/com.netflix.NGP.Civilization6/overlay.zip
+adb -s 192.168.1.170:39669 shell chmod 666 /sdcard/Android/obb/com.netflix.NGP.Civilization6/overlay.zip
 ```
+Force-stop and relaunch Civ VI after pushing. Stock rollback is the original
+`D:\civ6_phone\com.netflix.NGP.Civilization6\overlay.zip` (MD5 `59DC2BF8291022FE940C9D3C59AE683B`).
 
-## Deploy / restore
+## PC install
 
-Phone: `192.168.1.170:39669` (wireless adb, paired).
+Copy `build\modernCIV` to `Documents\My Games\Sid Meier's Civilization VI\Mods\`,
+enable it in Additional Content, and start/load a Gathering Storm ruleset game.
+See `docs/PC_VERSION.md`.
 
-Push build:   `adb -s 192.168.1.170:39669 push build\overlay_modified.zip /sdcard/Android/obb/com.netflix.NGP.Civilization6/overlay.zip`
-Restore stock: push `D:\civ6_phone\com.netflix.NGP.Civilization6\overlay.zip` to the same path
-(MD5 `59DC2BF8291022FE940C9D3C59AE683B`). The four big OBBs on the phone are untouched.
+## Known gaps / next work
 
-The overlay reloads only after a force-stop + relaunch of Civ VI.
-
-## Notes & known gaps
-
-* Building special effects that need advanced modifier wiring (production %
-  toward unit tags, trained-unit buffs, air slots, airlift, bunker shelter)
-  are described in text but not yet wired into modifiers.
-* Branch promotion trees / Exoskeleton tree not yet added.
-* Advanced Runway / Advanced Field Runway improvements not yet implemented.
-* Artdefs are in place and load; visual check requires a BA unit on the map.
-* Overlay budget: trimmed unused localized Australia hotfix voice wems and one
-  scenario-only fallback art BLP to fit icons (2.8 MB) + artdef.
+* **PC mod first-run test** in desktop Civ VI (packaging untested here; data rows validated).
+* Airfield/helipad/runway improvements + cargo-lift gameplay scripts, Launch Pad missile basing.
+* MLRS/SPG rework: SPG higher single-target Bombard, MLRS half Bombard + scripted area burn, reload, move-and-fire rules.
+* Production list collapsible category tabs (phone `ProductionPanel.lua` override).
+* Remaining building magnitudes (+45%/+40%/+60%/+20% CS refits, upkeep-free aircraft, Bunker nuclear shelter, Advanced Runway yields/trade).
+* Composite attack animation experiments and a full in-game QA pass (BA unit 3D models, promotions, improvements) once the phone is back on ADB.
+* `release\modernCIV\` APK/OBB bundle for the Netflix Android build (no phone push) + GitHub Release assets.
