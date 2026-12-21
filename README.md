@@ -96,12 +96,19 @@ First concept models (`docs/previews/`):
 |---|---|---|
 | ![HIMARS](docs/previews/himars_preview.png) | ![Bunker](docs/previews/bunker_preview.png) | ![Helipad](docs/previews/helipad_preview.png) |
 
+| Main battle tank | IFV | Attack helicopter | Fighter jet |
+|---|---|---|---|
+| ![MBT](docs/previews/mbt_preview.png) | ![IFV](docs/previews/ifv_preview.png) | ![Attack helicopter](docs/previews/attack_heli_preview.png) | ![Fighter](docs/previews/fighter_preview.png) |
+
+All 5 unit concept models export with `tools/cad/blender_export_unit.py` (geometry + material + DDS + IDLE/RUN/DEATH animations + `.ast`).
+
 Rebuild CAD models:
 ```powershell
 & "C:\Users\yousef\AppData\Local\Programs\FreeCAD 1.1\bin\FreeCADCmd.exe" tools\cad\build_models.py
 python tools\cad\stl_preview.py build\cad
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools\cad\blender_export_anim.py
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools\cad\blender_export_building.py -- bunker
+& "C:\Users\yousef\AppData\Local\Programs\FreeCAD 1.1\bin\FreeCADCmd.exe" tools\cad\build_models_extra.py
+python tools\cad\stl_preview.py build\cad
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools\cad\blender_export_unit.py -- mbt mbt_basecolor.png MBT
 & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools\cad\blender_export_building.py -- helipad
 ```
 

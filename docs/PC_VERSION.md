@@ -36,6 +36,7 @@ without those DLCs.
 | `Data/BA_Icons.xml` | Icon atlas rows for 5 BA unit DDS atlases + 6 custom building icon atlases + definitions |
 | `Icons/BA_Units{80,50,38,32,22}.dds` | Broken Arrow silhouette icon atlases (12×6 block-aligned grid) |
 | `Icons/BA_Buildings{128,80,50,38,32,22}.dds` | 19 custom modernCIV building glyph icons (8×4 grid) |
+| `Scripts/ModernCIV.lua` | Experimental gameplay script: MLRS rocket-barrage area burn/splash + reload property (wired via `AddGameplayScripts`; PC in-game test pending) |
 | `ArtDefs/Units.artdef` + `ArtDefs/Buildings.artdef` + `ArtDefs/Improvements.artdef` + `modernCIV.dep` | 80 unit + 19 building + 3 improvement ArtDef elements (differentiated vanilla rigs/buildings/improvements) loaded via `UpdateArt` |
 | `Text/BA_Text.xml` | Localized names/descriptions of units, abilities, buildings, promotions, traits |
 

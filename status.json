@@ -1,7 +1,7 @@
 {
- "phase": "3D pipeline: full Civ6ModelTool export done for HIMARS unit (.fgx/.ast/.mtl/.dds/.tex) + Bunker & Helipad LandmarkModel buildings",
+ "phase": "All queued started: 7 CAD models (HIMARS/MBT/IFV/AH/Fighter/Bunker/Helipad) all exported; PC MLRS barrage/burn script wired; PC release v0.3.2",
  "pct": 99,
- "note": "remaining: unit animations/vanilla rig, ArtDef/cook/packaging + PC game test; gameplay scripts; production tabs; phone QA",
+ "note": "phone QA/tabs/composite attacks/airlift-bunker-launchpad scripts/asset cook + PC game test still open",
  "checks": [
   [
    "design",
@@ -182,7 +182,11 @@
   [
    "17:34:30",
    "3D pipeline: full Civ6ModelTool export done for HIMARS unit (.fgx/.ast/.mtl/.dds/.tex) + Bunker & Helipad LandmarkModel buildings (99%) remaining: unit animations/vanilla rig, ArtDef/cook/packaging + PC game test; gameplay scripts; production tabs; phone QA"
+  ],
+  [
+   "17:44:06",
+   "All queued started: 7 CAD models (HIMARS/MBT/IFV/AH/Fighter/Bunker/Helipad) all exported; PC MLRS barrage/burn script wired; PC release v0.3.2 (99%) phone QA/tabs/composite attacks/airlift-bunker-launchpad scripts/asset cook + PC game test still open"
   ]
  ],
- "updated": "2026-12-21T17:34:30"
+ "updated": "2026-12-21T17:44:06"
 }

@@ -82,7 +82,8 @@ def preview(stl_path, png_path, size=900, yaw=-38.0, pitch=28.0):
 
 if __name__ == "__main__":
     d = sys.argv[1] if len(sys.argv) > 1 else "build/cad"
-    for name in ("himars", "bunker", "helipad"):
-        p = os.path.join(d, name + ".stl")
-        if os.path.exists(p):
+    for fn in sorted(os.listdir(d)):
+        if fn.lower().endswith(".stl") and not fn.lower().startswith("test"):
+            name = fn[:-4]
+            p = os.path.join(d, fn)
             preview(p, os.path.join(d, name + "_preview.png"))

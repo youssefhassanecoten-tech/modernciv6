@@ -320,7 +320,8 @@ def build_modinfo():
     dd += ["Icons/BA_Buildings%d.dds" % s for s in (128, 80, 50, 38, 32, 22)]
     dd_xml = "\n".join("\t\t\t<File>%s</File>" % p for p in dd)
     files = ["Data/BA_Database.xml", "Data/BA_DLC_CivTraits.xml", "Data/BA_Icons.xml", "Text/BA_Text.xml",
-             "ArtDefs/Units.artdef", "ArtDefs/Buildings.artdef", "ArtDefs/Improvements.artdef", "modernCIV.dep"] + dd
+             "ArtDefs/Units.artdef", "ArtDefs/Buildings.artdef", "ArtDefs/Improvements.artdef",
+             "Scripts/ModernCIV.lua", "modernCIV.dep"] + dd
     files_xml = "\n".join("\t\t<File>%s</File>" % p for p in files)
     dlc_criteria = "\n".join('\t\t\t<ModInUse>%s</ModInUse>' % i for i in DLC_IDS)
     crit = 'criteria="ModernCIV_Standard"'
@@ -374,6 +375,9 @@ def build_modinfo():
 \t\t<ImportFiles id="ModernCIV_Imports" {crit}>
 {dd_xml}
 \t\t</ImportFiles>
+\t\t<AddGameplayScripts id="ModernCIV_GameplayScripts" {crit}>
+\t\t\t<File>Scripts/ModernCIV.lua</File>
+\t\t</AddGameplayScripts>
 \t</InGameActions>
 \t<LocalizedText>
 \t\t<Text id="LOC_MODERN_CIV_MOD_TITLE"><en_US>{MOD_TITLE}</en_US></Text>
@@ -413,8 +417,12 @@ def main():
         "modernCIV.dep": build_dep(),
         "modernCIV.modinfo": build_modinfo(),
     }
+    with open(os.path.join(HERE, "pc_scripts", "ModernCIV.lua"), "rb") as f:
+        files["Scripts/ModernCIV.lua"] = f.read()
     for p, data in files.items():
-        with open(os.path.join(OUT, p), "wb") as f:
+        full = os.path.join(OUT, p)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "wb") as f:
             f.write(data)
     for size in (80, 50, 38, 32, 22):
         shutil.copyfile(os.path.join(ICON_DIR, "BA_Units%d.dds" % size),
