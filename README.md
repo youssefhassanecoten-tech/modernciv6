@@ -83,8 +83,11 @@ Force-stop and relaunch Civ VI after pushing. Stock rollback is the original
 Proof-of-concept pipeline is working on the build PC:
 
 1. **FreeCAD 1.1.3** (`FreeCADCmd.exe`, Python) builds parametric low-poly hard-surface models via `tools/cad/build_models.py` → `build/cad/*.FCStd` + `.stl` + `.glb`.
-2. **Blender 5.3.1** + **Civ6ModelTool** add-on (bundled Firaxis/Granny DLLs) imports the mesh, adds UVs/armature/material and exports real Civ VI geometry: **`HIMARS_Geo.fgx` (447 KB) + `.geo` produced successfully** via `tools/cad/blender_export_test.py`.
-3. Remaining stages: textures/material export, `.ast` reference, reusing a vanilla unit skeleton/animations (or static Landmark model for buildings), `.dep`/ArtDef wiring and in-game verification.
+2. **Blender 5.3.1** + **Civ6ModelTool** add-on (bundled Firaxis/Granny DLLs) imports the mesh, adds UVs/armature/material/texture, and exports Civ VI assets:
+   - **Unit:** `HIMARS_Geo.fgx` (447 KB) + `.geo`, `HIMARS_Ast.ast`, `HIMARS_Mat.mtl`, `himars_basecolor.dds` + `.tex` — `tools/cad/blender_export_full.py`
+   - **Buildings (static LandmarkModel):** Bunker + Helipad `.fgx`, `.ast` (`Landmark` / `Standard_Landmark`), `.mtl`, `.dds` + `.tex` — `tools/cad/blender_export_building.py`
+   - Outputs live in `build/civ6_export/{HIMARS,Bunker,Helipad}_Test/` (generated, git-ignored).
+3. Remaining stages: animations for the unit rig (IDLE/RUN/DEATH) or reusing a vanilla skeleton/animations, Landmarks/Units ArtDef entries, cooking/packaging into a mod asset library (`AssetEditor`), and in-game verification on PC Civ VI.
 
 First concept models (`docs/previews/`):
 
@@ -96,7 +99,9 @@ Rebuild CAD models:
 ```powershell
 & "C:\Users\yousef\AppData\Local\Programs\FreeCAD 1.1\bin\FreeCADCmd.exe" tools\cad\build_models.py
 python tools\cad\stl_preview.py build\cad
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools\cad\blender_export_test.py
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools\cad\blender_export_full.py
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools\cad\blender_export_building.py -- bunker
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools\cad\blender_export_building.py -- helipad
 ```
 
 ## PC install
