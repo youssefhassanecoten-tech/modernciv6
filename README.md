@@ -78,6 +78,27 @@ adb -s 192.168.1.170:39669 shell chmod 666 /sdcard/Android/obb/com.netflix.NGP.C
 Force-stop and relaunch Civ VI after pushing. Stock rollback is the original
 `D:\civ6_phone\com.netflix.NGP.Civilization6\overlay.zip` (MD5 `59DC2BF8291022FE940C9D3C59AE683B`).
 
+## Custom 3D model pipeline (in progress)
+
+Proof-of-concept pipeline is working on the build PC:
+
+1. **FreeCAD 1.1.3** (`FreeCADCmd.exe`, Python) builds parametric low-poly hard-surface models via `tools/cad/build_models.py` → `build/cad/*.FCStd` + `.stl` + `.glb`.
+2. **Blender 5.3.1** + **Civ6ModelTool** add-on (bundled Firaxis/Granny DLLs) imports the mesh, adds UVs/armature/material and exports real Civ VI geometry: **`HIMARS_Geo.fgx` (447 KB) + `.geo` produced successfully** via `tools/cad/blender_export_test.py`.
+3. Remaining stages: textures/material export, `.ast` reference, reusing a vanilla unit skeleton/animations (or static Landmark model for buildings), `.dep`/ArtDef wiring and in-game verification.
+
+First concept models (`docs/previews/`):
+
+| HIMARS launcher truck | Command bunker | Forward helipad |
+|---|---|---|
+| ![HIMARS](docs/previews/himars_preview.png) | ![Bunker](docs/previews/bunker_preview.png) | ![Helipad](docs/previews/helipad_preview.png) |
+
+Rebuild CAD models:
+```powershell
+& "C:\Users\yousef\AppData\Local\Programs\FreeCAD 1.1\bin\FreeCADCmd.exe" tools\cad\build_models.py
+python tools\cad\stl_preview.py build\cad
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools\cad\blender_export_test.py
+```
+
 ## PC install
 
 Copy `build\modernCIV` to `Documents\My Games\Sid Meier's Civilization VI\Mods\`,

@@ -1,7 +1,7 @@
 {
- "phase": "Build 9: 3 buildable field improvements (Launch Pad, Field Helipad, Advanced Field Runway) + icons/artdefs; icon fix & building glyphs; 80 units",
- "pct": 98,
- "note": "phone overlay pad 1.58 MB; releases v0.4.1 / v0.3.1; remaining: airlift/MLRS/bunker scripts, tab UI, authored 3D meshes, standalone APK bundle, phone QA",
+ "phase": "Parallel 3D pipeline online: FreeCAD 1.1.3 -> Blender 5.3 + Civ6ModelTool -> real Civ VI HIMARS_Geo.fgx exported; Bunker & Helipad CAD models done",
+ "pct": 99,
+ "note": "remaining: textures/.ast/rig + mod packaging & test for new models; airlift/MLRS/bunker scripts; production tabs; phone QA",
  "checks": [
   [
    "design",
@@ -174,7 +174,11 @@
   [
    "16:32:47",
    "Build 9: 3 buildable field improvements (Launch Pad, Field Helipad, Advanced Field Runway) + icons/artdefs; icon fix & building glyphs; 80 units (98%) phone overlay pad 1.58 MB; releases v0.4.1 / v0.3.1; remaining: airlift/MLRS/bunker scripts, tab UI, authored 3D meshes, standalone APK bundle, phone QA"
+  ],
+  [
+   "17:15:51",
+   "Parallel 3D pipeline online: FreeCAD 1.1.3 -> Blender 5.3 + Civ6ModelTool -> real Civ VI HIMARS_Geo.fgx exported; Bunker & Helipad CAD models done (99%) remaining: textures/.ast/rig + mod packaging & test for new models; airlift/MLRS/bunker scripts; production tabs; phone QA"
   ]
  ],
- "updated": "2026-12-21T16:32:47"
+ "updated": "2026-12-21T17:15:51"
 }
