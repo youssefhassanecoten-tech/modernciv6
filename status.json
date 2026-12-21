@@ -1,7 +1,7 @@
 {
- "phase": "Standalone modernCIV.apk built (rebranded + resigned, label modernCIV, new icons) in release/modernCIV; 7 CAD models exported; PC MLRS script live in v0.3.2",
+ "phase": "Standalone bundle complete in release/modernCIV: modernCIV.apk + overlay.zip + modernCIV_obb.zip (5.52GB) + SHA256 + INSTALL; 7 CAD models exported; PC v0.3.2",
  "pct": 99,
- "note": "remaining are device/game-install dependent: PC Civ VI/AssetEditor cooking+test for new models/scripts, phone QA/tabs/composite attacks, Netflix SDK check on re-signed APK",
+ "note": "nothing further can be completed without the phone (QA/tabs/composite) or a desktop Civ VI + AssetEditor install (cooking/testing new models & scripts)",
  "checks": [
   [
    "design",
@@ -190,7 +190,11 @@
   [
    "17:57:57",
    "Standalone modernCIV.apk built (rebranded + resigned, label modernCIV, new icons) in release/modernCIV; 7 CAD models exported; PC MLRS script live in v0.3.2 (99%) remaining are device/game-install dependent: PC Civ VI/AssetEditor cooking+test for new models/scripts, phone QA/tabs/composite attacks, Netflix SDK check on re-signed APK"
+  ],
+  [
+   "17:59:47",
+   "Standalone bundle complete in release/modernCIV: modernCIV.apk + overlay.zip + modernCIV_obb.zip (5.52GB) + SHA256 + INSTALL; 7 CAD models exported; PC v0.3.2 (99%) nothing further can be completed without the phone (QA/tabs/composite) or a desktop Civ VI + AssetEditor install (cooking/testing new models & scripts)"
   ]
  ],
- "updated": "2026-12-21T17:57:57"
+ "updated": "2026-12-21T17:59:47"
 }
