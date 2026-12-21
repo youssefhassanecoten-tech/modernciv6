@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import abilities as AB          # noqa: E402
 import buildings_data as BD     # noqa: E402
+import improvements_data as IM  # noqa: E402
 import roster as RO             # noqa: E402
 
 ROOT = os.path.dirname(HERE)
@@ -448,6 +449,30 @@ def patch_buildings_xml(orig_bytes):
     return t.encode("utf-8")
 
 
+def patch_improvements_xml(orig_bytes):
+    t = orig_bytes.decode("utf-8")
+    types, rows, terrains, builders = [], [], [], []
+    for imp in IM.IMPROVEMENTS:
+        iid = imp["id"]
+        types.append('\t\t<Row Type="%s" Kind="KIND_IMPROVEMENT"/>' % iid)
+        a = {"ImprovementType": iid, "Name": "LOC_%s_NAME" % iid, "Description": "LOC_%s_DESCRIPTION" % iid,
+             "Icon": imp["icon"], "PlunderType": "NO_PLUNDER", "Buildable": "true",
+             "PrereqTech": imp["tech"],
+             "CanBuildOutsideTerritory": "true" if imp["can_build_outside"] else "false",
+             "AirSlots": imp["air_slots"], "Appeal": imp["appeal"]}
+        if imp.get("weapon_slots"):
+            a["WeaponSlots"] = imp["weapon_slots"]
+        rows.append("\t\t<Row %s/>" % attrs_xml(a))
+        for terr in imp["terrains"]:
+            terrains.append('\t\t<Row ImprovementType="%s" TerrainType="%s"/>' % (iid, terr))
+        builders.append('\t\t<Row ImprovementType="%s" UnitType="UNIT_MILITARY_ENGINEER"/>' % iid)
+    t = insert_before_last(t, "</Types>", "\n".join(types) + "\n\t")
+    t = insert_before_last(t, "</Improvements>", "\n".join(rows) + "\n\t")
+    t = insert_before_last(t, "</Improvement_ValidTerrains>", "\n".join(terrains) + "\n\t")
+    t = insert_before_last(t, "</Improvement_ValidBuildUnits>", "\n".join(builders) + "\n\t")
+    return t.encode("utf-8")
+
+
 # ======================================================================= PROMOTION TREES
 _CS = "MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH"
 _RNG = "MODIFIER_UNIT_ADJUST_ATTACK_RANGE"
@@ -559,6 +584,10 @@ def build_text_rows():
     for ptype, name, desc, level, col, cls, pre, mlist in BA_PROMOTIONS:
         row("LOC_%s_NAME" % ptype, name, others)
         row("LOC_%s_DESCRIPTION" % ptype, desc, others)
+    # improvements
+    for imp in IM.IMPROVEMENTS:
+        row("LOC_%s_NAME" % imp["id"], imp["name"], others)
+        row("LOC_%s_DESCRIPTION" % imp["id"], imp["desc"], others)
     return "\n".join(names) + "\n", "\n".join(others) + "\n"
 
 
@@ -595,6 +624,8 @@ def patch_icons_buildings(orig_bytes, building_index):
         atl_rows.append('\t\t<Row Name="ICON_ATLAS_BA_BUILDINGS" IconSize="%d" IconsPerRow="8" IconsPerColumn="4" Filename="BA_Buildings%d.dds"/>' % (size, size))
     for b in BD.BUILDINGS:
         rows.append('\t\t<Row Name="ICON_%s" Atlas="ICON_ATLAS_BA_BUILDINGS" Index="%d"/>' % (b["id"], building_index[b["id"]]))
+    for imp in IM.IMPROVEMENTS:
+        rows.append('\t\t<Row Name="%s" Atlas="ICON_ATLAS_BA_BUILDINGS" Index="%d"/>' % (imp["icon"], imp["icon_atlas_index"]))
     t = insert_before_last(t, "</IconTextureAtlases>", "\n".join(atl_rows) + "\n\t")
     t = insert_before_last(t, "</IconDefinitions>", "\n".join(rows) + "\n\t")
     return t.encode("utf-8")
@@ -702,16 +733,16 @@ BUILDING_ART_TEMPLATES = {
 }
 
 
-def clone_building_elements(orig_bytes, templates):
+def clone_artdef_collection(orig_bytes, collection_name, templates):
     root = ET.fromstring(orig_bytes)
     col = None
     for c in root.find("m_RootCollections").findall("Element"):
         cn = c.find("m_CollectionName")
-        if cn is not None and cn.get("text") == "Building":
+        if cn is not None and cn.get("text") == collection_name:
             col = c
             break
     if col is None:
-        raise RuntimeError("Building collection not found")
+        raise RuntimeError("%s collection not found" % collection_name)
     existing = {e.find("m_Name").get("text"): e for e in col.findall("Element") if e.find("m_Name") is not None}
     added = 0
     new_elems = []
@@ -720,7 +751,7 @@ def clone_building_elements(orig_bytes, templates):
             continue
         src = existing.get(tmpl)
         if src is None:
-            print("  building artdef: template missing", tmpl, "for", new_id)
+            print("  artdef: template missing", tmpl, "for", new_id)
             continue
         clone = copy.deepcopy(src)
         clone.find("m_Name").set("text", new_id)
@@ -730,8 +761,24 @@ def clone_building_elements(orig_bytes, templates):
     return root, new_elems, added
 
 
+def clone_building_elements(orig_bytes, templates):
+    return clone_artdef_collection(orig_bytes, "Building", templates)
+
+
 def patch_building_artdef(orig_bytes):
     root, _, added = clone_building_elements(orig_bytes, BUILDING_ART_TEMPLATES)
+    return ('<?xml version="1.0" encoding="UTF-8" ?>\n' + ET.tostring(root, encoding="unicode")).encode("utf-8"), added
+
+
+IMPROVEMENT_ART_TEMPLATES = {
+    "IMPROVEMENT_BA_LAUNCH_PAD": "IMPROVEMENT_MISSILE_SILO",
+    "IMPROVEMENT_BA_FIELD_HELIPAD": "IMPROVEMENT_AIRSTRIP",
+    "IMPROVEMENT_BA_ADV_FIELD_RUNWAY": "IMPROVEMENT_AIRSTRIP",
+}
+
+
+def patch_improvements_artdef(orig_bytes):
+    root, _, added = clone_artdef_collection(orig_bytes, "Improvement", IMPROVEMENT_ART_TEMPLATES)
     return ('<?xml version="1.0" encoding="UTF-8" ?>\n' + ET.tostring(root, encoding="unicode")).encode("utf-8"), added
 
 
@@ -871,6 +918,10 @@ def main():
         b_art_bytes, b_added = patch_building_artdef(mainzip.read("Base/ArtDefs/Buildings.artdef"))
         patched["Base/ArtDefs/Buildings.artdef"] = b_art_bytes
         print("building artdef: added %d building elements, new size %.1f KB" % (b_added, len(b_art_bytes) / 1e3))
+        i_art_bytes, i_added = patch_improvements_artdef(mainzip.read("Base/ArtDefs/Improvements.artdef"))
+        patched["Base/ArtDefs/Improvements.artdef"] = i_art_bytes
+        print("improvement artdef: added %d improvement elements, new size %.1f KB" % (i_added, len(i_art_bytes) / 1e3))
+        patched["Base/Assets/Gameplay/Data/Improvements.xml"] = patch_improvements_xml(mainzip.read("Base/Assets/Gameplay/Data/Improvements.xml"))
     extra_files = {}
     icon_dir = os.path.join(ROOT, "build", "icons")
     for size in (80, 50, 38, 32, 22):

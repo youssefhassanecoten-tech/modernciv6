@@ -19,6 +19,7 @@ Two builds from one data source:
 * **Factions by real-life alignment** (`tools/factions.py` / `factions.json`): 27 USA / 15 Russia. Shared traits `TRAIT_FACTION_USA` / `TRAIT_FACTION_RUSSIA` gate every BA unit; vanilla unique units stay factionless.
 * **26 → 30 abilities** including combined-arms auras (Armor Support, Infantry Screen), drone-link range tiers (+2/+3/+4 ground, +3/+4/+5 air/missile artillery), US extended aircraft range, Russian Integrated Air Defense & cheaper rockets, ATGM, MG anti-infantry, SAM/SHORAD, info abilities; building refits: Tank Factory +50% XP, JTF Barracks +6 CS & paradrop, Helifactory +2 Move & +12 CS, Advanced Aircraft +1 Range & +12 CS, Radar School +1 Sight, National Command +50% XP for infantry/armour, Robotics Center Exoskeleton promotion.
 * **19 buildings** across Aerodrome, Encampment, Industrial Zone, Campus, Commercial Hub, City Center, Harbor and Government Plaza — with **custom building icons** (`ICON_ATLAS_BA_BUILDINGS`) and cloned district building artdefs. Wired effects: era-scoped production discounts toward the actual BA promotion classes, air slots (Drone Control Center +2), trained-unit refits, +1 Oil / +1 Aluminum resource imports, trade-route gold & capacity, city ranged strike, National Command Authority (+1 Military policy slot, +25% BA production).
+* **3 buildable field improvements** (`Improvements.xml` + icon + ArtDef): **Launch Pad** (Rocketry, +1 air slot for conventional missiles), **Field Helipad** (Synthetic Materials, +1 air slot, cargo-lift endpoint), **Advanced Field Runway** (Robotics, +4 air slots, cargo-lift endpoint); all built by Military Engineer. Airlift missions / launch-pad-only enforcement are scripted features still pending.
 * **SPG / MLRS split**: SPG = single-target heavy shell (Bombard 100 → 116 → 134, can move and fire); MLRS = rocket barrage (Bombard halved to 46 → 52 → 59 and `CLASS_SIEGE_SETUP` so it cannot fire after moving; scripted area burn/reload pending).
 * **3-tier Ranged machine-gun line** per faction (`PROMOTION_CLASS_RANGED`, Range 2): M60 → M240 → M250 NGSW-AR and PKM → PKP Pecheneg → Kord.
 * **5 dedicated promotion classes + 29 promotions**: Heavy Tank, Light Tank, Armoured Vehicle, Infantry + **Exoskeleton** tree (Assault / Juggernaut / Recon), Conventional Missile Battery.
@@ -64,10 +65,9 @@ reference data from `reference/civ6/` and the phone OBB backup at
 
 ## GitHub Releases
 
-* **Phone update bundle `v0.3.0-phone-preview`** — `modernCIV_phone_update.zip` (latest `overlay.zip` + ADB installer + Shizuku script), raw `overlay.zip`, `SHA256.txt`:
-  https://github.com/youssefhassanecoten-tech/modernciv6/releases/tag/v0.3.0-phone-preview
-* **PC mod preview `v0.2.0-pc-preview`** — `modernCIV_pc.zip`:
-  https://github.com/youssefhassanecoten-tech/modernciv6/releases/tag/v0.2.0-pc-preview
+* **Phone update bundle `v0.4.1-phone-preview`** / **PC mod preview `v0.3.1-pc-preview`** — latest icon fixes, custom building/improvement icons & artdefs, SPG/MLRS rework, full building refits:
+  https://github.com/youssefhassanecoten-tech/modernciv6/releases
+* Earlier: `v0.4.0-phone-preview`, `v0.3.0-pc-preview`, `v0.3.0-phone-preview`, `v0.2.0-pc-preview`.
 
 ## Deploy (Android phone, when reachable)
 

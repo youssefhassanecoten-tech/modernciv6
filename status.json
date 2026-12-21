@@ -1,7 +1,7 @@
 {
- "phase": "Build 8: icon-atlas grid fix (DXT block-aligned 12x6) + 19 custom building icons/artdefs + SPG/MLRS data rework + full building refits & different unit art rigs",
+ "phase": "Build 9: 3 buildable field improvements (Launch Pad, Field Helipad, Advanced Field Runway) + icons/artdefs; icon fix & building glyphs; 80 units",
  "pct": 98,
- "note": "phone overlay rebuilt (pad 1.59MB left); releases updating: phone v0.4.0, PC v0.3.0; scripts/improvements & new-mesh art pending",
+ "note": "phone overlay pad 1.58 MB; releases v0.4.1 / v0.3.1; remaining: airlift/MLRS/bunker scripts, tab UI, authored 3D meshes, standalone APK bundle, phone QA",
  "checks": [
   [
    "design",
@@ -170,7 +170,11 @@
   [
    "16:29:58",
    "Build 8: icon-atlas grid fix (DXT block-aligned 12x6) + 19 custom building icons/artdefs + SPG/MLRS data rework + full building refits & different unit art rigs (98%) phone overlay rebuilt (pad 1.59MB left); releases updating: phone v0.4.0, PC v0.3.0; scripts/improvements & new-mesh art pending"
+  ],
+  [
+   "16:32:47",
+   "Build 9: 3 buildable field improvements (Launch Pad, Field Helipad, Advanced Field Runway) + icons/artdefs; icon fix & building glyphs; 80 units (98%) phone overlay pad 1.58 MB; releases v0.4.1 / v0.3.1; remaining: airlift/MLRS/bunker scripts, tab UI, authored 3D meshes, standalone APK bundle, phone QA"
   ]
  ],
- "updated": "2026-12-21T16:29:58"
+ "updated": "2026-12-21T16:32:47"
 }
