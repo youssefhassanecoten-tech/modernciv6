@@ -1,0 +1,168 @@
+{
+ "phase": "Build 4: fixed description newline glyphs; build loaded cleanly in production screen (SPG/SAM/SHORAD/MLRS rows + promo class shown)",
+ "pct": 96,
+ "note": "waiting on you: play/test; remaining=UI category tabs (Lua), improvements/cargo lifts, composite attacks, modernCIV bundle",
+ "checks": [
+  [
+   "design",
+   "Design locked (factions, roster, tanks, AA, drones, buildings, recommendations)",
+   "done",
+   "approved by user"
+  ],
+  [
+   "factions",
+   "Faction assignment (42 civs, seeded 50/50, America\u2192USA, Russia\u2192RU)",
+   "done",
+   "tools/factions.json"
+  ],
+  [
+   "roster",
+   "Roster data (70 units: 35 US / 35 RU across Modern/Atomic/Information)",
+   "done",
+   "76 units incl. 6 conventional missile batteries"
+  ],
+  [
+   "buildings",
+   "Buildings data (18 buildings + National Command Authority + missile sites)",
+   "active",
+   "effects wired: production discounts (8 bldgs), air slots, trained refits, NCA +1 MIL slot; CS%/upkeep/airlift/bunker pending"
+  ],
+  [
+   "icons_extract",
+   "Extract Broken Arrow unit icons (1070 silhouettes from bundles)",
+   "done",
+   "reference/broken_arrow/"
+  ],
+  [
+   "v2_data",
+   "Builder v2: inject Units/Traits/Abilities/Buildings/Text XML",
+   "done",
+   "tools/build_v2.py + variant builder ready"
+  ],
+  [
+   "local_db",
+   "Local SQLite validation harness (game schema + XML \u2192 constraint check)",
+   "done",
+   "0 errors on our rows"
+  ],
+  [
+   "v2_load",
+   "v2 loads in game on phone",
+   "done",
+   "full v2 loads in game (phone test)"
+  ],
+  [
+   "icons_atlas",
+   "Custom DDS icon atlases (BA silhouettes \u2192 Civ VI icon atlases)",
+   "done",
+   "71 BA silhouettes in 5 DDS atlases, live on phone"
+  ],
+  [
+   "artdef",
+   "Units.artdef entries (real 3D models for BA units)",
+   "active",
+   "76 artdef elements added; loads; model check pending"
+  ],
+  [
+   "building_fx",
+   "Building effects (production %, trained-unit buffs, airlift, bunker, exo tree)",
+   "todo",
+   ""
+  ],
+  [
+   "promotions",
+   "Branch promotion trees + Exoskeleton tree",
+   "todo",
+   "grid layout inspected; not yet added"
+  ],
+  [
+   "phone_verify",
+   "Full build verified on phone (existing save + fresh checks)",
+   "active",
+   "every build loaded in save; BA unit model on map not yet eyeballed"
+  ]
+ ],
+ "log": [
+  [
+   "12:49:02",
+   "Live progress board online (100%) status.html auto-refreshes every 2s"
+  ],
+  [
+   "12:49:02",
+   "Next: bisect v2 load error with local variants (A = units+traits+text only) (5%) building variant A"
+  ],
+  [
+   "12:49:15",
+   "Building overlay variant A (20%) patching XML locally (not pushing)"
+  ],
+  [
+   "12:49:15",
+   "Variant A built locally (45%) ready for a phone test when the phone is free"
+  ],
+  [
+   "12:49:40",
+   "Testing variant A on phone (55%) pushing overlay (units + traits + text only)"
+  ],
+  [
+   "12:53:01",
+   "Capturing full Civ6App logcat during variant A load (60%) engine logs to logcat - waiting for the load attempt to finish"
+  ],
+  [
+   "12:55:00",
+   "Building overlay variant A (20%) patching XML locally (not pushing)"
+  ],
+  [
+   "12:55:02",
+   "Variant A built locally (45%) ready for a phone test when the phone is free"
+  ],
+  [
+   "12:55:02",
+   "Fixed duplicate Tags rows - rebuilding variant A (62%) pushes next: variant A retest"
+  ],
+  [
+   "12:57:01",
+   "Variant A loads! Building & testing FULL v2 (units+traits+abilities+buildings) (70%) duplicate Tags rows were the culprit"
+  ],
+  [
+   "12:59:30",
+   "FULL v2 loads! Rebuilding with real-life faction map (80%) England now USA faction; testing in game"
+  ],
+  [
+   "13:07:25",
+   "Testing custom Broken Arrow icon atlases (DDS) on phone (85%) full v2 + 5 DDS atlases pushed"
+  ],
+  [
+   "13:12:44",
+   "Live on phone: full v2 + real BA icons + artdefs (88%) next: category grouping in production, building effects, promotions, missiles/launch sites"
+  ],
+  [
+   "13:17:45",
+   "MILESTONE: 76-unit / 19-building build live on phone + docs written (92%) remaining: building effects, promotion trees, runway improvements, QA"
+  ],
+  [
+   "13:40:20",
+   "Build 2: template swaps (missiles->launcher truck, T1 SHORAD->AA gun) + Drone Control air slots (90%) pushed & loading on phone; next: building effects, promotions, launch pads/helipads/runways, category UI, modernCIV bundle"
+  ],
+  [
+   "13:45:01",
+   "Build 3: building refits wired (Tank Factory XP, JTF paradrop, Helifactory +2 move) (91%) pushed; 30 abilities, 19 buildings, 76 units live"
+  ],
+  [
+   "13:51:56",
+   "Build 4: building production discounts + NCA military slot wired, live on phone (93%) remaining: promotions/exo, launch pads/helipads/runways + cargo lift, category UI, composite attacks, QA, modernCIV bundle"
+  ],
+  [
+   "13:58:55",
+   "Build 5: category prefixes, dedicated promo classes (heavy/light/armoured/missile) + 21 promotions, building production discounts & NCA slot (94%) live on phone; remaining: exo tree, improvements/cargo lift, composite attacks, QA, modernCIV bundle"
+  ],
+  [
+   "14:02:36",
+   "Build 6: Exoskeleton infantry promo tree (class BA_INFANTRY) + prep fixes; live & loaded on phone (95%) data build complete; hardware-limited items (improvements, airlift ops, composite attacks, modernCIV bundle) remain"
+  ],
+  [
+   "14:03:03",
+   "Build 4: fixed description newline glyphs; build loaded cleanly in production screen (SPG/SAM/SHORAD/MLRS rows + promo class shown) (96%) waiting on you: play/test; remaining=UI category tabs (Lua), improvements/cargo lifts, composite attacks, modernCIV bundle"
+  ]
+ ],
+ "updated": "2026-12-21T14:03:03"
+}

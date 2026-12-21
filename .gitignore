@@ -1,0 +1,10 @@
+# extracted copyrighted Civ VI / Broken Arrow reference data
+reference/
+# generated/derived binaries and build output (published separately as Release assets)
+build/
+release/
+mod/
+# local-only helpers and caches
+tools/ts_proxy.py
+__pycache__/
+*.pyc
