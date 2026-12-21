@@ -30,12 +30,13 @@ without those DLCs.
 | File | Contents |
 |---|---|
 | `modernCIV.modinfo` | Mod manifest, actions, criteria, mod text |
-| `Data/BA_Database.xml` | 1,863 rows: 80 units, 19 buildings, 26 abilities, 5 promotion classes + 29 promotions, traits, modifier/requirement wiring, vanilla-unit disable updates |
+| `Data/BA_Database.xml` | 2,505 rows: 80 units, 19 buildings, 30 abilities, 5 promotion classes + 29 promotions, traits, modifier/requirement wiring, vanilla-unit disable updates |
 | `Data/BA_DLC_CivTraits.xml` | Faction trait links for DLC civilizations (gated) |
-| `Data/BA_Text.xml` | 317 English text rows (`BaseGameText`) |
-| `Data/BA_Icons.xml` | Icon atlas rows for the 5 BA DDS atlases + building icon aliases |
-| `Icons/BA_Units{80,50,38,32,22}.dds` | Broken Arrow silhouette icon atlases (imported via `ImportFiles`) |
-| `ArtDefs/Units.artdef` + `modernCIV.dep` | 80 cloned unit ArtDef elements referencing vanilla rigs (tanks, infantry, AA, artillery, helicopters, aircraft, drones, missile launcher etc.) loaded via `UpdateArt` |
+| `Data/BA_Text.xml` | 325 English text rows (`BaseGameText`) |
+| `Data/BA_Icons.xml` | Icon atlas rows for 5 BA unit DDS atlases + 6 custom building icon atlases + definitions |
+| `Icons/BA_Units{80,50,38,32,22}.dds` | Broken Arrow silhouette icon atlases (12×6 block-aligned grid) |
+| `Icons/BA_Buildings{128,80,50,38,32,22}.dds` | 19 custom modernCIV building glyph icons (8×4 grid) |
+| `ArtDefs/Units.artdef` + `ArtDefs/Buildings.artdef` + `modernCIV.dep` | 80 unit ArtDef elements + 19 building ArtDef elements (differentiated vanilla rigs/buildings) loaded via `UpdateArt` |
 | `Text/BA_Text.xml` | Localized names/descriptions of units, abilities, buildings, promotions, traits |
 
 ## Roster changes in this build

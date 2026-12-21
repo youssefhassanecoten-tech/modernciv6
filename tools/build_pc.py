@@ -176,21 +176,25 @@ def build_text():
 def build_icons(mainzip):
     atlas = json.load(open(os.path.join(ICON_DIR, "atlas_map.json"), encoding="utf-8"))
     icon_index = atlas["indices"]
-    vanilla = B.load_vanilla_building_icons(mainzip)
+    bmap = json.load(open(os.path.join(ICON_DIR, "building_atlas_map.json"), encoding="utf-8"))
     root = ET.Element("GameData")
     atl = ET.SubElement(root, "IconTextureAtlases")
     for size in (80, 50, 38, 32, 22):
         ET.SubElement(atl, "Row", {
-            "Name": "ICON_ATLAS_BA_UNITS", "IconSize": str(size), "IconsPerRow": "8",
-            "IconsPerColumn": "9", "Filename": "BA_Units%d.dds" % size})
+            "Name": "ICON_ATLAS_BA_UNITS", "IconSize": str(size), "IconsPerRow": str(atlas["columns"]),
+            "IconsPerColumn": str(atlas["rows"]), "Filename": "BA_Units%d.dds" % size})
+    for size in (128, 80, 50, 38, 32, 22):
+        ET.SubElement(atl, "Row", {
+            "Name": "ICON_ATLAS_BA_BUILDINGS", "IconSize": str(size), "IconsPerRow": str(bmap["columns"]),
+            "IconsPerColumn": str(bmap["rows"]), "Filename": "BA_Buildings%d.dds" % size})
     defs = ET.SubElement(root, "IconDefinitions")
     for u in RO.UNITS:
         idx = icon_index[u["icon"]]
         ET.SubElement(defs, "Row", {"Name": "ICON_%s" % u["id"], "Atlas": "ICON_ATLAS_BA_UNITS", "Index": str(idx)})
         ET.SubElement(defs, "Row", {"Name": "ICON_%s_FOW" % u["id"], "Atlas": "ICON_ATLAS_BA_UNITS", "Index": str(idx)})
     for b in BD.BUILDINGS:
-        v = vanilla[b["icon"]]
-        ET.SubElement(defs, "Row", {"Name": "ICON_%s" % b["id"], "Atlas": v[0], "Index": v[1]})
+        ET.SubElement(defs, "Row", {"Name": "ICON_%s" % b["id"], "Atlas": "ICON_ATLAS_BA_BUILDINGS",
+                                    "Index": str(bmap["indices"][b["id"]])})
     return xml_bytes(root)
 
 
@@ -231,6 +235,29 @@ def build_artdef(mainzip):
     return ('<?xml version="1.0" encoding="UTF-8" ?>\n' + body + "\n").encode("utf-8"), len(new_elems)
 
 
+def build_building_artdef(mainzip):
+    """Standalone Buildings.artdef with cloned elements for the 19 BA buildings."""
+    orig = mainzip.read("Base/ArtDefs/Buildings.artdef")
+    base_root = ET.fromstring(orig)
+    patched_root, new_elems, added = B.clone_building_elements(orig, B.BUILDING_ART_TEMPLATES)
+    assert added == len(BD.BUILDINGS), "building artdef cloned %d of %d" % (added, len(BD.BUILDINGS))
+    base_col = next(c for c in base_root.find("m_RootCollections").findall("Element")
+                    if c.find("m_CollectionName") is not None and c.find("m_CollectionName").get("text") == "Building")
+    new_col = ET.Element("Element")
+    new_col.append(copy.deepcopy(base_col.find("m_CollectionName")))
+    rmc = base_col.find("m_ReplaceMergedCollectionElements")
+    if rmc is not None:
+        new_col.append(copy.deepcopy(rmc))
+    for e in new_elems:
+        new_col.append(copy.deepcopy(e))
+    out_root = copy.deepcopy(base_root)
+    rc = out_root.find("m_RootCollections")
+    for ch in list(rc):
+        rc.remove(ch)
+    rc.append(new_col)
+    return ('<?xml version="1.0" encoding="UTF-8" ?>\n' + ET.tostring(out_root, encoding="unicode") + "\n").encode("utf-8"), len(new_elems)
+
+
 def build_dep():
     t = """<?xml version="1.0" encoding="UTF-8" ?>
 <AssetObjects..GameDependencyData>
@@ -244,6 +271,7 @@ def build_dep():
 \t\t\t<ConsumerName text="Units"/>
 \t\t\t<ArtDefDependencyPaths>
 \t\t\t\t<Element text="Units.artdef"/>
+\t\t\t\t<Element text="Buildings.artdef"/>
 \t\t\t</ArtDefDependencyPaths>
 \t\t\t<LibraryDependencies>
 \t\t\t\t<Element text="Unit"/>
@@ -260,9 +288,10 @@ def build_dep():
 
 def build_modinfo():
     dd = ["Icons/BA_Units%d.dds" % s for s in (80, 50, 38, 32, 22)]
+    dd += ["Icons/BA_Buildings%d.dds" % s for s in (128, 80, 50, 38, 32, 22)]
     dd_xml = "\n".join("\t\t\t<File>%s</File>" % p for p in dd)
     files = ["Data/BA_Database.xml", "Data/BA_DLC_CivTraits.xml", "Data/BA_Icons.xml", "Text/BA_Text.xml",
-             "ArtDefs/Units.artdef", "modernCIV.dep"] + dd
+             "ArtDefs/Units.artdef", "ArtDefs/Buildings.artdef", "modernCIV.dep"] + dd
     files_xml = "\n".join("\t\t<File>%s</File>" % p for p in files)
     dlc_criteria = "\n".join('\t\t\t<ModInUse>%s</ModInUse>' % i for i in DLC_IDS)
     crit = 'criteria="ModernCIV_Standard"'
@@ -342,12 +371,14 @@ def main():
         text_xml, n_text = build_text()
         icons_xml = build_icons(mainzip)
         artdef_xml, n_art = build_artdef(mainzip)
+        b_artdef_xml, n_b_art = build_building_artdef(mainzip)
     files = {
         "Data/BA_Database.xml": db_xml,
         "Data/BA_DLC_CivTraits.xml": dlc_xml,
         "Data/BA_Icons.xml": icons_xml,
         "Text/BA_Text.xml": text_xml,
         "ArtDefs/Units.artdef": artdef_xml,
+        "ArtDefs/Buildings.artdef": b_artdef_xml,
         "modernCIV.dep": build_dep(),
         "modernCIV.modinfo": build_modinfo(),
     }
@@ -357,9 +388,12 @@ def main():
     for size in (80, 50, 38, 32, 22):
         shutil.copyfile(os.path.join(ICON_DIR, "BA_Units%d.dds" % size),
                         os.path.join(OUT, "Icons", "BA_Units%d.dds" % size))
+    for size in (128, 80, 50, 38, 32, 22):
+        shutil.copyfile(os.path.join(ICON_DIR, "BA_Buildings%d.dds" % size),
+                        os.path.join(OUT, "Icons", "BA_Buildings%d.dds" % size))
     # sanity: every XML file parses
     for p in ("Data/BA_Database.xml", "Data/BA_DLC_CivTraits.xml", "Data/BA_Icons.xml", "Text/BA_Text.xml",
-              "ArtDefs/Units.artdef", "modernCIV.dep", "modernCIV.modinfo"):
+              "ArtDefs/Units.artdef", "ArtDefs/Buildings.artdef", "modernCIV.dep", "modernCIV.modinfo"):
         ET.fromstring(open(os.path.join(OUT, p), "rb").read())
     # zip (top-level folder modernCIV/)
     if os.path.exists(ZIP_OUT):
@@ -373,7 +407,7 @@ def main():
     total_rows = sum(counts.values())
     print("PC mod built:", OUT)
     print("  database rows:", total_rows, counts, "| DLC civ trait links:", n_dlc)
-    print("  text rows:", n_text, " artdef unit elements:", n_art, " mod id:", MOD_ID)
+    print("  text rows:", n_text, " artdef unit elements:", n_art, " building elements:", n_b_art, " mod id:", MOD_ID)
     print("  zip:", ZIP_OUT, os.path.getsize(ZIP_OUT), "bytes")
 
 

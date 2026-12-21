@@ -28,12 +28,12 @@ Total: 80 units (US 40 / RU 40)
 | MADIS | shorad | 2 | GUIDANCE_SYSTEMS | 66 | 80 | 1 | - | 108 | 3 | 580 | 6 | Oil |
 | Patriot PAC-2 | sam | 1 | ADVANCED_BALLISTICS | 40 | - | 3 | - | 105 | 2 | 500 | 5 | Oil |
 | Patriot PAC-3 MSE | sam | 2 | GUIDANCE_SYSTEMS | 45 | - | 4 | - | 125 | 2 | 620 | 6 | Oil |
-| M109A6 Paladin | spg | 1 | STEEL | 58 | - | 2 | 86 | - | 2 | 450 | 6 | Oil |
-| M109A7 Paladin | spg | 2 | COMBINED_ARMS | 66 | - | 2 | 98 | - | 3 | 560 | 7 | Oil |
-| M1299 ERCA | spg | 3 | GUIDANCE_SYSTEMS | 72 | - | 3 | 112 | - | 3 | 660 | 8 | Oil |
-| M270 MLRS | mlrs | 1 | STEEL | 54 | - | 3 | 92 | - | 2 | 470 | 6 | Oil |
-| M270A1 MLRS | mlrs | 2 | COMBINED_ARMS | 62 | - | 3 | 104 | - | 3 | 580 | 7 | Oil |
-| M270A2 GMLRS | mlrs | 3 | GUIDANCE_SYSTEMS | 70 | - | 4 | 118 | - | 3 | 680 | 8 | Oil |
+| M109A6 Paladin | spg | 1 | STEEL | 58 | - | 2 | 100 | - | 2 | 450 | 6 | Oil |
+| M109A7 Paladin | spg | 2 | COMBINED_ARMS | 66 | - | 2 | 116 | - | 3 | 560 | 7 | Oil |
+| M1299 ERCA | spg | 3 | GUIDANCE_SYSTEMS | 72 | - | 3 | 134 | - | 3 | 660 | 8 | Oil |
+| M270 MLRS | mlrs | 1 | STEEL | 54 | - | 3 | 46 | - | 2 | 470 | 6 | Oil |
+| M270A1 MLRS | mlrs | 2 | COMBINED_ARMS | 62 | - | 3 | 52 | - | 3 | 580 | 7 | Oil |
+| M270A2 GMLRS | mlrs | 3 | GUIDANCE_SYSTEMS | 70 | - | 4 | 59 | - | 3 | 680 | 8 | Oil |
 | Humvee GMV | recon | 1 | FLIGHT | 46 | - | - | - | - | 4 | 360 | 4 | Oil |
 | MQ-8 Fire Scout | drone | 2 | COMPUTERS | 35 | 62 | 3 | - | - | 3 | 420 | 5 | Aluminum |
 | MQ-9 Reaper | drone | 3 | COMPOSITES | 42 | 82 | 4 | - | - | 3 | 520 | 6 | Aluminum |
@@ -73,12 +73,12 @@ Total: 80 units (US 40 / RU 40)
 | 2K22 Tunguska | shorad | 2 | GUIDANCE_SYSTEMS | 66 | 80 | 1 | - | 108 | 3 | 580 | 6 | Oil |
 | S-300V4 | sam | 1 | ADVANCED_BALLISTICS | 40 | - | 3 | - | 105 | 2 | 500 | 5 | Oil |
 | S-400 Triumf | sam | 2 | GUIDANCE_SYSTEMS | 45 | - | 4 | - | 125 | 2 | 620 | 6 | Oil |
-| 2S3 Akatsiya | spg | 1 | STEEL | 58 | - | 2 | 86 | - | 2 | 450 | 6 | Oil |
-| 2S19 Msta-S | spg | 2 | COMBINED_ARMS | 66 | - | 2 | 98 | - | 3 | 560 | 7 | Oil |
-| 2S35 Koalitsiya-SV | spg | 3 | GUIDANCE_SYSTEMS | 72 | - | 3 | 112 | - | 3 | 660 | 8 | Oil |
-| BM-21 Grad | mlrs | 1 | STEEL | 54 | - | 3 | 92 | - | 2 | 375 | 6 | Oil |
-| BM-30 Smerch | mlrs | 2 | COMBINED_ARMS | 62 | - | 3 | 104 | - | 3 | 465 | 7 | Oil |
-| 9K512 Uragan-1M | mlrs | 3 | GUIDANCE_SYSTEMS | 70 | - | 4 | 118 | - | 3 | 545 | 8 | Oil |
+| 2S3 Akatsiya | spg | 1 | STEEL | 58 | - | 2 | 100 | - | 2 | 450 | 6 | Oil |
+| 2S19 Msta-S | spg | 2 | COMBINED_ARMS | 66 | - | 2 | 116 | - | 3 | 560 | 7 | Oil |
+| 2S35 Koalitsiya-SV | spg | 3 | GUIDANCE_SYSTEMS | 72 | - | 3 | 134 | - | 3 | 660 | 8 | Oil |
+| BM-21 Grad | mlrs | 1 | STEEL | 54 | - | 3 | 46 | - | 2 | 375 | 6 | Oil |
+| BM-30 Smerch | mlrs | 2 | COMBINED_ARMS | 62 | - | 3 | 52 | - | 3 | 465 | 7 | Oil |
+| 9K512 Uragan-1M | mlrs | 3 | GUIDANCE_SYSTEMS | 70 | - | 4 | 59 | - | 3 | 545 | 8 | Oil |
 | GAZ Tigr | recon | 1 | FLIGHT | 46 | - | - | - | - | 4 | 360 | 4 | Oil |
 | Forpost-R | drone | 2 | COMPUTERS | 35 | 62 | 3 | - | - | 3 | 420 | 5 | Aluminum |
 | Orion | drone | 3 | COMPOSITES | 42 | 82 | 4 | - | - | 3 | 520 | 6 | Aluminum |
@@ -112,16 +112,20 @@ Total: 80 units (US 40 / RU 40)
 | ABILITY_BA_DRONELINK_A3 | Drone Link III (Air & Missile Artillery) | +5 Range while a friendly Tier 3 drone is within 3 tiles. |
 | ABILITY_BA_INFO_MG | Machine Gun Team | +8 [ICON_Strength] Combat Strength against infantry. |
 | ABILITY_BA_INFO_SAM | Long-Range SAM System | Engages aircraft at long range. Weak in melee. |
-| ABILITY_BA_INFO_SPG | Self-Propelled Gun | Bombards ground targets at range. Weak in melee. |
-| ABILITY_BA_INFO_MLRS | Rocket Artillery | Long-range saturation bombardment. Receives larger range bonuses from drone links (+3/+4/+5). |
+| ABILITY_BA_INFO_SPG | Self-Propelled Gun | Single-target heavy shell: full Bombard damage and can move and fire in the same turn. Weak in melee. |
+| ABILITY_BA_INFO_MLRS | Rocket Artillery | Rocket barrage: direct hit deals 50% Bombard damage (area burn via gameplay script). Cannot fire after moving (Siege Setup). Larger drone-link range bonus (+3/+4/+5). |
 | ABILITY_BA_INFO_HELI | Attack Helicopter | Ignores terrain movement costs. |
 | ABILITY_BA_INFO_DRONE | Recon Drone | Reveals hidden units. Supplies the drone link to friendly units in range. |
 | ABILITY_BA_INFO_MISSILE | Conventional Missile Battery | Long-range conventional strike unit based at an Airstrip or Aerodrome. No nuclear warhead and no fallout. |
 | ABILITY_BA_INFO_RECON | Recon Vehicle | Reveals hidden units. Acts as a Tier 1 drone link source. |
 | ABILITY_BA_RU_DOCTRINE | Integrated Air Defense | +3 [ICON_Strength] Combat Strength against aircraft and helicopters. |
 | ABILITY_BA_TANK_FACTORY_REFIT | Tank Factory Refit | +50% combat experience (granted by the Tank Factory). |
-| ABILITY_BA_JTF_AIRBORNE | Joint Task Force Airborne | Can paradrop (granted by the Joint Task Force Barracks). |
-| ABILITY_BA_HELIFACTORY_REFIT | Helifactory Refit | +2 Movement (granted by the Helifactory). |
+| ABILITY_BA_JTF_AIRBORNE | Joint Task Force Airborne | Can paradrop and +6 [ICON_Strength] Combat Strength (granted by the Joint Task Force Barracks). |
+| ABILITY_BA_HELIFACTORY_REFIT | Helifactory Refit | +2 Movement and +12 [ICON_Strength] Combat Strength (granted by the Helifactory). |
+| ABILITY_BA_ADV_AIRCRAFT_REFIT | Advanced Aircraft Refit | +1 Range and +12 [ICON_Strength] Combat Strength (granted by the Advanced Aircraft Factory). |
+| ABILITY_BA_RADAR_SCHOOL_REFIT | Radar School Refit | +1 Sight (granted by the Radar School to anti-air units). |
+| ABILITY_BA_NCA_REFIT | National Command Refit | +50% combat experience for infantry and armour (granted by the National Command Authority). |
+| ABILITY_BA_ROBOTICS_EXOSKELETON | Robotics Center Exoskeleton Training | Infantry trained here start with the Exoskeleton promotion (granted by the Robotics Center). |
 
 ## Buildings
 

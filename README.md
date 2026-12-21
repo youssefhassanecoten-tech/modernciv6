@@ -17,17 +17,19 @@ Two builds from one data source:
   * Recon vehicles, armed drones, attack helicopters, fighters, bombers
   * 6 **conventional (non-nuclear) missile batteries**: ATACMS → HIMARS → HIMARS PrSM / Tochka-U → Iskander-M → Iskander-K
 * **Factions by real-life alignment** (`tools/factions.py` / `factions.json`): 27 USA / 15 Russia. Shared traits `TRAIT_FACTION_USA` / `TRAIT_FACTION_RUSSIA` gate every BA unit; vanilla unique units stay factionless.
-* **26 abilities** including combined-arms auras (Armor Support, Infantry Screen), drone-link range tiers (+2/+3/+4 ground, +3/+4/+5 air/missile artillery), US extended aircraft range, Russian Integrated Air Defense & cheaper rockets, ATGM, MG anti-infantry, SAM/SHORAD, info abilities.
-* **19 buildings** across Aerodrome, Encampment, Industrial Zone, Campus, Commercial Hub, City Center, Harbor and Government Plaza — with yields, Great Person points, outer defence, production discounts toward unit classes, air slots (Drone Control Center), trained-unit refits (Tank Factory +50% XP, JTF paradrop, Helifactory +2 Move) and National Command Authority (+1 Military policy slot).
+* **26 → 30 abilities** including combined-arms auras (Armor Support, Infantry Screen), drone-link range tiers (+2/+3/+4 ground, +3/+4/+5 air/missile artillery), US extended aircraft range, Russian Integrated Air Defense & cheaper rockets, ATGM, MG anti-infantry, SAM/SHORAD, info abilities; building refits: Tank Factory +50% XP, JTF Barracks +6 CS & paradrop, Helifactory +2 Move & +12 CS, Advanced Aircraft +1 Range & +12 CS, Radar School +1 Sight, National Command +50% XP for infantry/armour, Robotics Center Exoskeleton promotion.
+* **19 buildings** across Aerodrome, Encampment, Industrial Zone, Campus, Commercial Hub, City Center, Harbor and Government Plaza — with **custom building icons** (`ICON_ATLAS_BA_BUILDINGS`) and cloned district building artdefs. Wired effects: era-scoped production discounts toward the actual BA promotion classes, air slots (Drone Control Center +2), trained-unit refits, +1 Oil / +1 Aluminum resource imports, trade-route gold & capacity, city ranged strike, National Command Authority (+1 Military policy slot, +25% BA production).
+* **SPG / MLRS split**: SPG = single-target heavy shell (Bombard 100 → 116 → 134, can move and fire); MLRS = rocket barrage (Bombard halved to 46 → 52 → 59 and `CLASS_SIEGE_SETUP` so it cannot fire after moving; scripted area burn/reload pending).
+* **3-tier Ranged machine-gun line** per faction (`PROMOTION_CLASS_RANGED`, Range 2): M60 → M240 → M250 NGSW-AR and PKM → PKP Pecheneg → Kord.
 * **5 dedicated promotion classes + 29 promotions**: Heavy Tank, Light Tank, Armoured Vehicle, Infantry + **Exoskeleton** tree (Assault / Juggernaut / Recon), Conventional Missile Battery.
-* **Broken Arrow icons**: 71 silhouettes packed into 5 DDS atlases (8×9 grid) for unit icons (and 80px sizes); buildings reuse vanilla icon atlases via new `IconDefinitions`.
-* **Unit ArtDefs**: 80 cloned `Units.artdef` elements mapped to fitting vanilla templates (missiles use the rocket-launcher rig, T1 SHORAD the AA-gun rig, etc.).
+* **Broken Arrow icons**: 71 silhouettes packed into 5 DDS atlases (12×6 block-aligned grid, fixed DXT sizing) at 80/50/38/32/22 px; **19 custom white-glyph building icons** in 6 DDS atlases (128/80/50/38/32/22 px, 8×4 grid).
+* **Unit ArtDefs**: 80 cloned `Units.artdef` elements mapped to differentiated vanilla rigs (heavy tanks → Modern Armor, light tanks → Tank, armoured vehicles → Mechanized Infantry, recon → Supply Convoy, etc.); **19 cloned `Buildings.artdef` elements** give the new buildings themed district models.
 * Vanilla modern units (Tank, Modern Armor, Infantry, Mech Infantry, AT Crew, Modern AT, Machine Gun, AA Gun, Mobile SAM, Spec Ops, Artillery, Rocket Artillery, Observation Balloon, Drone, Helicopter, Fighter, Jet Fighter, Bomber, Jet Bomber) are disabled via `CanTrain=false`.
 
 ## Mobile overlay specifics
 
 * Overlay file must stay **exactly 22,129,130 bytes** (padded with `_overlay_pad.bin`; 16 stock hotfix entries dropped to make room: unused Australia localized hotfix audio + Poland scenario fallback art).
-* Injecting files: patched gameplay XML (`Units`, `UnitAbilities`, `UnitPromotions`, `Civilizations`, `Buildings`), 6 text files, 3 icon XMLs per platform, `Base/ArtDefs/Units.artdef`, plus new DDS atlases.
+* Injecting files: patched gameplay XML (`Units`, `UnitAbilities`, `UnitPromotions`, `Civilizations`, `Buildings`), 6 text files, 3 icon XMLs per platform, `Base/ArtDefs/Units.artdef`, `Base/ArtDefs/Buildings.artdef`, plus 11 new DDS atlases (5 unit + 6 building icons).
 * `Civ6Common.lua` (Base/Phone/Tablet) patched so loading screens only list each civ's own exclusive units, not all 40 faction units.
 * Validation: `python tools/local_db.py` → **0 row-level SQL errors** on our rows.
 
@@ -47,7 +49,8 @@ D:\civ6_phone\  pristine OBB/overlay originals pulled from the phone (restore so
 ## Rebuild
 
 ```powershell
-python tools\make_icons.py     # Broken Arrow silhouettes -> DDS atlases
+python tools\make_icons.py          # unit silhouettes -> DDS atlases (12x6 grid)
+python tools\make_building_icons.py # 19 custom building glyph icons -> DDS atlases (8x4 grid)
 python tools\build_v2.py       # Android overlay -> build\overlay_modified.zip
 python tools\build_pc.py       # PC mod -> build\modernCIV\ + build\modernCIV_pc.zip
 python tools\gen_doc.py        # docs\ROSTER.md
@@ -84,6 +87,7 @@ See `docs/PC_VERSION.md`.
 ## Known gaps / next work
 
 * **PC mod first-run test** in desktop Civ VI (packaging untested here; data rows validated).
+* New authored 3D meshes (beyond re-mapping the closest vanilla rigs) require a Granny `.gr2` art pipeline and are not produced by the data generator.
 * Airfield/helipad/runway improvements + cargo-lift gameplay scripts, Launch Pad missile basing.
 * MLRS/SPG rework: SPG higher single-target Bombard, MLRS half Bombard + scripted area burn, reload, move-and-fire rules.
 * Production list collapsible category tabs (phone `ProductionPanel.lua` override).

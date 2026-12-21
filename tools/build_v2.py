@@ -48,8 +48,8 @@ ROLE_FLAVOR = {
     "atgm": "Anti-tank guided missile team - deadly against armour.",
     "shorad": "Short-range air defense vehicle that shreds helicopters and drones.",
     "sam": "Long-range surface-to-air missile system that guards the skies.",
-    "spg": "Tube artillery that hammers ground targets from afar.",
-    "mlrs": "Rocket artillery that saturates a wide area.",
+    "spg": "Single-target tube artillery - full Bombard damage and can move and fire.",
+    "mlrs": "Rocket artillery barrage - half Bombard damage per hit (area burn scripted), cannot fire after moving.",
     "recon": "Reconnaissance vehicle that reveals hidden enemies.",
     "drone": "Armed reconnaissance drone - low firepower, cannot penetrate heavy tank armour.",
     "heli": "Attack helicopter that ignores terrain and hunts armour.",
@@ -269,6 +269,13 @@ def patch_unitabilities_xml(orig_bytes):
                         rsreqs.append("\t\t<Row>\n\t\t\t<RequirementSetId>%s</RequirementSetId>\n\t\t\t<RequirementId>%s</RequirementId>\n\t\t</Row>" % (rsid, req_id))
                         reqs.append("\t\t<Row>\n\t\t\t<RequirementId>%s</RequirementId>\n\t\t\t<RequirementType>REQUIREMENT_UNIT_TAG_MATCHES</RequirementType>\n\t\t</Row>" % req_id)
                         rargs.append("\t\t<Row>\n\t\t\t<RequirementId>%s</RequirementId>\n\t\t\t<Name>Tag</Name>\n\t\t\t<Value>%s</Value>\n\t\t</Row>" % (req_id, tg))
+                elif kind == "unit_tag_any":
+                    reqsets.append("\t\t<Row>\n\t\t\t<RequirementSetId>%s</RequirementSetId>\n\t\t\t<RequirementSetType>REQUIREMENTSET_TEST_ANY</RequirementSetType>\n\t\t</Row>" % rsid)
+                    for j, tg in enumerate(payload):
+                        req_id = "%s_RQ%d" % (mid, j)
+                        rsreqs.append("\t\t<Row>\n\t\t\t<RequirementSetId>%s</RequirementSetId>\n\t\t\t<RequirementId>%s</RequirementId>\n\t\t</Row>" % (rsid, req_id))
+                        reqs.append("\t\t<Row>\n\t\t\t<RequirementId>%s</RequirementId>\n\t\t\t<RequirementType>REQUIREMENT_UNIT_TAG_MATCHES</RequirementType>\n\t\t</Row>" % req_id)
+                        rargs.append("\t\t<Row>\n\t\t\t<RequirementId>%s</RequirementId>\n\t\t\t<Name>Tag</Name>\n\t\t\t<Value>%s</Value>\n\t\t</Row>" % (req_id, tg))
             perm = "\n\t\t\t<Permanent>true</Permanent>" if m.get("permanent") else ""
             mods.append("\t\t<Row>\n\t\t\t<ModifierId>%s</ModifierId>\n\t\t\t<ModifierType>%s</ModifierType>%s%s\n\t\t</Row>" % (
                 mid, m["type"], ("\n\t\t\t<SubjectRequirementSetId>%s</SubjectRequirementSetId>" % rsid) if rsid else "", perm))
@@ -336,65 +343,108 @@ def patch_buildings_xml(orig_bytes):
         t = insert_before_last(t, "</Building_YieldChanges>", "\n".join(yc) + "\n\t")
     if gpp:
         t = insert_before_last(t, "</Building_GreatPersonPoints>", "\n".join(gpp) + "\n\t")
-    # --- building modifiers (air slots for Drone Control Center)
-    mods = ('\t\t<Row>\n\t\t\t<ModifierId>BA_DRONE_CONTROL_AIR_SLOTS</ModifierId>\n'
-            '\t\t\t<ModifierType>MODIFIER_PLAYER_DISTRICT_GRANT_AIR_SLOTS</ModifierType>\n'
-            '\t\t\t<Permanent>true</Permanent>\n\t\t</Row>')
-    margs = ('\t\t<Row>\n\t\t\t<ModifierId>BA_DRONE_CONTROL_AIR_SLOTS</ModifierId>\n'
-             '\t\t\t<Name>Amount</Name>\n\t\t\t<Value>2</Value>\n\t\t</Row>')
-    bmods = ('\t\t<Row>\n\t\t\t<BuildingType>BUILDING_BA_DRONE_CONTROL</BuildingType>\n'
-             '\t\t\t<ModifierId>BA_DRONE_CONTROL_AIR_SLOTS</ModifierId>\n\t\t</Row>')
-    # --- trained-unit abilities granted by buildings
+    # --- building modifiers --------------------------------------------------
+    mods, margs, bmods = [], [], []
+
+    def add_mod(btype, mid, mtype, args, permanent=True):
+        mods.append('\t\t<Row>\n\t\t\t<ModifierId>%s</ModifierId>\n\t\t\t<ModifierType>%s</ModifierType>%s\n\t\t</Row>'
+                    % (mid, mtype, '\n\t\t\t<Permanent>true</Permanent>' if permanent else ''))
+        for nm, val in args:
+            margs.append('\t\t<Row>\n\t\t\t<ModifierId>%s</ModifierId>\n\t\t\t<Name>%s</Name>\n\t\t\t<Value>%s</Value>\n\t\t</Row>'
+                         % (mid, nm, val))
+        bmods.append('\t\t<Row>\n\t\t\t<BuildingType>%s</BuildingType>\n\t\t\t<ModifierId>%s</ModifierId>\n\t\t</Row>'
+                     % (btype, mid))
+
+    # air slots for Drone Control Center
+    add_mod("BUILDING_BA_DRONE_CONTROL", "BA_DRONE_CONTROL_AIR_SLOTS",
+            "MODIFIER_PLAYER_DISTRICT_GRANT_AIR_SLOTS", [("Amount", 2)])
+
+    # trained-unit refit abilities granted by buildings
     grants = {
         "BUILDING_BA_TANK_FACTORY": "ABILITY_BA_TANK_FACTORY_REFIT",
         "BUILDING_BA_JTF_BARRACKS": "ABILITY_BA_JTF_AIRBORNE",
         "BUILDING_BA_HELIFACTORY": "ABILITY_BA_HELIFACTORY_REFIT",
+        "BUILDING_BA_ADV_AIRCRAFT_FACTORY": "ABILITY_BA_ADV_AIRCRAFT_REFIT",
+        "BUILDING_BA_RADAR_SCHOOL": "ABILITY_BA_RADAR_SCHOOL_REFIT",
+        "BUILDING_BA_NATIONAL_COMMAND": "ABILITY_BA_NCA_REFIT",
+        "BUILDING_BA_ROBOTICS_CENTER": "ABILITY_BA_ROBOTICS_EXOSKELETON",
     }
     for btype, ability in grants.items():
         gid = btype.replace("BUILDING_", "") + "_GRANT"
-        mods += ('\n\t\t<Row>\n\t\t\t<ModifierId>%s</ModifierId>\n'
-                 '\t\t\t<ModifierType>MODIFIER_SINGLE_CITY_GRANT_ABILITY_FOR_TRAINED_UNITS</ModifierType>\n'
-                 '\t\t\t<Permanent>true</Permanent>\n\t\t</Row>' % gid)
-        margs += ('\n\t\t<Row>\n\t\t\t<ModifierId>%s</ModifierId>\n'
-                  '\t\t\t<Name>AbilityType</Name>\n\t\t\t<Value>%s</Value>\n\t\t</Row>' % (gid, ability))
-        bmods += ('\n\t\t<Row>\n\t\t\t<BuildingType>%s</BuildingType>\n'
-                  '\t\t\t<ModifierId>%s</ModifierId>\n\t\t</Row>' % (btype, gid))
-    # --- production discounts toward unit promotion classes, per era (native tag-era production modifier)
+        add_mod(btype, gid, "MODIFIER_SINGLE_CITY_GRANT_ABILITY_FOR_TRAINED_UNITS", [("AbilityType", ability)])
+
+    # production discounts toward unit promotion classes, scoped to the eras those classes exist in
+    class_eras = {}
+    for u in RO.UNITS:
+        class_eras.setdefault(u["promo"], set()).add(RO.TECH_ERA[u["tech"]])
+    ALL_BA = sorted(class_eras)
+    ALL_UNIT_ERAS = ["ERA_ANCIENT", "ERA_CLASSICAL", "ERA_MEDIEVAL", "ERA_RENAISSANCE", "ERA_INDUSTRIAL",
+                     "ERA_MODERN", "ERA_ATOMIC", "ERA_INFORMATION", "ERA_FUTURE"]
+    tank_classes = ["PROMOTION_CLASS_BA_HEAVY_TANK", "PROMOTION_CLASS_BA_LIGHT_TANK", "PROMOTION_CLASS_BA_ARMORED"]
+    air_classes = ["PROMOTION_CLASS_AIR_FIGHTER", "PROMOTION_CLASS_AIR_BOMBER"]
+    heli_classes = ["PROMOTION_CLASS_LIGHT_CAVALRY"]
+    naval_classes = ["PROMOTION_CLASS_NAVAL_MELEE", "PROMOTION_CLASS_NAVAL_RANGED",
+                     "PROMOTION_CLASS_NAVAL_RAIDER", "PROMOTION_CLASS_NAVAL_CARRIER"]
     prod = {
-        "BUILDING_BA_TANK_FACTORY": [("PROMOTION_CLASS_HEAVY_CAVALRY", e, 100) for e in ("ERA_ATOMIC", "ERA_INFORMATION")],
-        "BUILDING_BA_JTF_BARRACKS": [("PROMOTION_CLASS_BA_INFANTRY", e, 43) for e in ("ERA_MODERN", "ERA_ATOMIC", "ERA_INFORMATION")],
-        "BUILDING_BA_ADV_AIRCRAFT_FACTORY": [(c, e, 233) for c in ("PROMOTION_CLASS_AIR_FIGHTER", "PROMOTION_CLASS_AIR_BOMBER") for e in ("ERA_ATOMIC", "ERA_INFORMATION")],
-        "BUILDING_BA_HELIFACTORY": [("PROMOTION_CLASS_LIGHT_CAVALRY", e, 100) for e in ("ERA_ATOMIC", "ERA_INFORMATION")],
-        "BUILDING_BA_RADAR_SCHOOL": [("PROMOTION_CLASS_SUPPORT", e, 15) for e in ("ERA_ATOMIC", "ERA_INFORMATION")],
-        "BUILDING_BA_DEFENSE_PLANT": [(c, e, 15) for c in ("PROMOTION_CLASS_HEAVY_CAVALRY", "PROMOTION_CLASS_LIGHT_CAVALRY") for e in ("ERA_MODERN", "ERA_ATOMIC", "ERA_INFORMATION")],
-        "BUILDING_BA_MUNITIONS_COMPLEX": [(c, e, 15) for c in ("PROMOTION_CLASS_AIR_FIGHTER", "PROMOTION_CLASS_AIR_BOMBER", "PROMOTION_CLASS_LIGHT_CAVALRY") for e in ("ERA_ATOMIC", "ERA_INFORMATION")],
-        "BUILDING_BA_ARMS_CONSORTIUM": [(c, e, 25) for c in ("PROMOTION_CLASS_HEAVY_CAVALRY", "PROMOTION_CLASS_LIGHT_CAVALRY", "PROMOTION_CLASS_BA_INFANTRY", "PROMOTION_CLASS_SUPPORT", "PROMOTION_CLASS_SIEGE", "PROMOTION_CLASS_AIR_FIGHTER", "PROMOTION_CLASS_AIR_BOMBER", "PROMOTION_CLASS_RECON") for e in ("ERA_MODERN", "ERA_ATOMIC", "ERA_INFORMATION")],
+        "BUILDING_BA_TANK_FACTORY": (tank_classes, 100),
+        "BUILDING_BA_JTF_BARRACKS": (["PROMOTION_CLASS_BA_INFANTRY", "PROMOTION_CLASS_RANGED"], 43),
+        "BUILDING_BA_ADV_AIRCRAFT_FACTORY": (air_classes, 233),
+        "BUILDING_BA_HELIFACTORY": (heli_classes, 100),
+        "BUILDING_BA_RADAR_SCHOOL": (["PROMOTION_CLASS_SUPPORT"], 15),
+        "BUILDING_BA_DEFENSE_PLANT": (tank_classes + ["PROMOTION_CLASS_SIEGE", "PROMOTION_CLASS_SUPPORT", "PROMOTION_CLASS_RECON"], 15),
+        "BUILDING_BA_MUNITIONS_COMPLEX": (air_classes + heli_classes, 15),
+        "BUILDING_BA_ARMS_CONSORTIUM": (ALL_BA, 25),
+        "BUILDING_BA_NATIONAL_COMMAND": (ALL_BA, 25),
+        "BUILDING_BA_DRONE_CONTROL": (["PROMOTION_CLASS_RECON"], 15),
+        "BUILDING_BA_NAVAL_BASE": (naval_classes, 67),  # +67% production speed = ~40% lower cost
     }
     n = 0
-    for btype, items in prod.items():
-        for cls, era, amt in items:
-            n += 1
-            mid = "BA_PROD_%s_%d" % (btype.replace("BUILDING_BA_", ""), n)
-            mods += ('\n\t\t<Row>\n\t\t\t<ModifierId>%s</ModifierId>\n'
-                     '\t\t\t<ModifierType>MODIFIER_PLAYER_CITIES_ADJUST_UNIT_TAG_ERA_PRODUCTION</ModifierType>\n'
-                     '\t\t\t<Permanent>true</Permanent>\n\t\t</Row>' % mid)
-            for nm, val in (("UnitPromotionClass", cls), ("EraType", era), ("Amount", amt)):
-                margs += ('\n\t\t<Row>\n\t\t\t<ModifierId>%s</ModifierId>\n'
-                          '\t\t\t<Name>%s</Name>\n\t\t\t<Value>%s</Value>\n\t\t</Row>' % (mid, nm, val))
-            bmods += ('\n\t\t<Row>\n\t\t\t<BuildingType>%s</BuildingType>\n'
-                      '\t\t\t<ModifierId>%s</ModifierId>\n\t\t</Row>' % (btype, mid))
-    # --- National Command Authority: +1 Military policy slot
-    nca = "BA_NATIONAL_COMMAND_MIL_SLOT"
-    mods += ('\n\t\t<Row>\n\t\t\t<ModifierId>%s</ModifierId>\n'
-             '\t\t\t<ModifierType>MODIFIER_PLAYER_CULTURE_ADJUST_GOVERNMENT_SLOTS_MODIFIER</ModifierType>\n'
-             '\t\t\t<Permanent>true</Permanent>\n\t\t</Row>' % nca)
-    margs += ('\n\t\t<Row>\n\t\t\t<ModifierId>%s</ModifierId>\n'
-              '\t\t\t<Name>GovernmentSlotType</Name>\n\t\t\t<Value>SLOT_MILITARY</Value>\n\t\t</Row>' % nca)
-    bmods += ('\n\t\t<Row>\n\t\t\t<BuildingType>BUILDING_BA_NATIONAL_COMMAND</BuildingType>\n'
-              '\t\t\t<ModifierId>%s</ModifierId>\n\t\t</Row>' % nca)
-    t = insert_before_last(t, "</Modifiers>", mods + "\n\t")
-    t = insert_before_last(t, "</ModifierArguments>", margs + "\n\t")
-    t = insert_before_last(t, "</BuildingModifiers>", bmods + "\n\t")
+    for btype, (classes, amt) in prod.items():
+        for cls in classes:
+            eras = sorted(class_eras[cls]) if cls in class_eras else ALL_UNIT_ERAS
+            for era in eras:
+                n += 1
+                mid = "BA_PROD_%s_%d" % (btype.replace("BUILDING_BA_", ""), n)
+                add_mod(btype, mid, "MODIFIER_PLAYER_CITIES_ADJUST_UNIT_TAG_ERA_PRODUCTION",
+                        [("UnitPromotionClass", cls), ("EraType", era), ("Amount", amt)])
+
+    # strategic resources per turn
+    for btype, mid, res in (
+        ("BUILDING_BA_DEFENSE_PLANT", "BA_DEFENSE_PLANT_OIL", "RESOURCE_OIL"),
+        ("BUILDING_BA_MUNITIONS_COMPLEX", "BA_MUNITIONS_ALUMINUM", "RESOURCE_ALUMINUM"),
+        ("BUILDING_BA_ARMS_CONSORTIUM", "BA_ARMS_OIL", "RESOURCE_OIL"),
+        ("BUILDING_BA_ARMS_CONSORTIUM", "BA_ARMS_ALUMINUM", "RESOURCE_ALUMINUM"),
+    ):
+        add_mod(btype, mid, "MODIFIER_PLAYER_ADJUST_FREE_RESOURCE_IMPORT",
+                [("ResourceType", res), ("Amount", 1)])
+
+    # trade routes from this city / capacity
+    for btype, mid, mtype, n_gold in (
+        ("BUILDING_BA_TRADE_HUB", "BA_TRADE_HUB_INTL_GOLD", "MODIFIER_SINGLE_CITY_ADJUST_TRADE_ROUTE_YIELD_FOR_INTERNATIONAL", 2),
+        ("BUILDING_BA_TRADE_HUB", "BA_TRADE_HUB_DOM_GOLD", "MODIFIER_SINGLE_CITY_ADJUST_TRADE_ROUTE_YIELD_FOR_DOMESTIC", 2),
+        ("BUILDING_BA_FINANCIAL_CENTER", "BA_FIN_CENTER_INTL_GOLD", "MODIFIER_SINGLE_CITY_ADJUST_TRADE_ROUTE_YIELD_FOR_INTERNATIONAL", 3),
+        ("BUILDING_BA_FINANCIAL_CENTER", "BA_FIN_CENTER_DOM_GOLD", "MODIFIER_SINGLE_CITY_ADJUST_TRADE_ROUTE_YIELD_FOR_DOMESTIC", 3),
+        ("BUILDING_BA_ECONOMIC_HUB", "BA_ECON_HUB_INTL_GOLD", "MODIFIER_SINGLE_CITY_ADJUST_TRADE_ROUTE_YIELD_FOR_INTERNATIONAL", 4),
+        ("BUILDING_BA_ECONOMIC_HUB", "BA_ECON_HUB_DOM_GOLD", "MODIFIER_SINGLE_CITY_ADJUST_TRADE_ROUTE_YIELD_FOR_DOMESTIC", 4),
+        ("BUILDING_BA_ADV_RUNWAY", "BA_ADV_RUNWAY_INTL_GOLD", "MODIFIER_SINGLE_CITY_ADJUST_TRADE_ROUTE_YIELD_FOR_INTERNATIONAL", 4),
+        ("BUILDING_BA_ADV_RUNWAY", "BA_ADV_RUNWAY_DOM_GOLD", "MODIFIER_SINGLE_CITY_ADJUST_TRADE_ROUTE_YIELD_FOR_DOMESTIC", 4),
+    ):
+        add_mod(btype, mid, mtype, [("YieldType", "YIELD_GOLD"), ("Amount", n_gold)])
+    for btype, mid in (("BUILDING_BA_FINANCIAL_CENTER", "BA_FIN_CENTER_TRADE_ROUTE"),
+                       ("BUILDING_BA_ECONOMIC_HUB", "BA_ECON_HUB_TRADE_ROUTE")):
+        add_mod(btype, mid, "MODIFIER_PLAYER_ADJUST_TRADE_ROUTE_CAPACITY", [("Amount", 1)])
+
+    # civil defense HQ: +5 city ranged strike strength
+    add_mod("BUILDING_BA_CIVIL_DEFENSE_HQ", "BA_CIV_DEFENSE_RANGED_STRIKE",
+            "MODIFIER_PLAYER_CITIES_ADJUST_RANGED_STRIKE", [("Amount", 5)])
+
+    # National Command Authority: +1 Military policy slot
+    add_mod("BUILDING_BA_NATIONAL_COMMAND", "BA_NATIONAL_COMMAND_MIL_SLOT",
+            "MODIFIER_PLAYER_CULTURE_ADJUST_GOVERNMENT_SLOTS_MODIFIER", [("GovernmentSlotType", "SLOT_MILITARY")])
+
+    t = insert_before_last(t, "</Modifiers>", "\n".join(mods) + "\n\t")
+    t = insert_before_last(t, "</ModifierArguments>", "\n".join(margs) + "\n\t")
+    t = insert_before_last(t, "</BuildingModifiers>", "\n".join(bmods) + "\n\t")
     return t.encode("utf-8")
 
 
@@ -524,7 +574,7 @@ def patch_icons_units(orig_bytes, icon_index):
     t = orig_bytes.decode("utf-8")
     atl_rows, def_rows = [], []
     for size in (80, 50, 38, 32, 22):
-        atl_rows.append('\t\t<Row Name="ICON_ATLAS_BA_UNITS" IconSize="%d" IconsPerRow="8" IconsPerColumn="9" Filename="BA_Units%d.dds"/>' % (size, size))
+        atl_rows.append('\t\t<Row Name="ICON_ATLAS_BA_UNITS" IconSize="%d" IconsPerRow="12" IconsPerColumn="6" Filename="BA_Units%d.dds"/>' % (size, size))
     for u in RO.UNITS:
         idx = icon_index[u["icon"]]
         def_rows.append('\t\t<Row Name="ICON_%s" Atlas="ICON_ATLAS_BA_UNITS" Index="%d"/>' % (u["id"], idx))
@@ -534,13 +584,18 @@ def patch_icons_units(orig_bytes, icon_index):
     return t.encode("utf-8")
 
 
-def patch_icons_buildings(orig_bytes, vanilla_icons):
+BUILDING_ATLAS_SIZES = (128, 80, 50, 38, 32, 22)
+
+
+def patch_icons_buildings(orig_bytes, building_index):
+    """Register our custom building-icon atlas and point every BA building icon at it."""
     t = orig_bytes.decode("utf-8")
-    rows = []
+    atl_rows, rows = [], []
+    for size in BUILDING_ATLAS_SIZES:
+        atl_rows.append('\t\t<Row Name="ICON_ATLAS_BA_BUILDINGS" IconSize="%d" IconsPerRow="8" IconsPerColumn="4" Filename="BA_Buildings%d.dds"/>' % (size, size))
     for b in BD.BUILDINGS:
-        v = vanilla_icons[b["icon"]]
-        rows.append('\t\t<Row Name="ICON_%s" Atlas="%s" Index="%s"/>' % (b["id"], v[0], v[1]))
-    # some platform copies may not include every vanilla icon name; only add new names
+        rows.append('\t\t<Row Name="ICON_%s" Atlas="ICON_ATLAS_BA_BUILDINGS" Index="%d"/>' % (b["id"], building_index[b["id"]]))
+    t = insert_before_last(t, "</IconTextureAtlases>", "\n".join(atl_rows) + "\n\t")
     t = insert_before_last(t, "</IconDefinitions>", "\n".join(rows) + "\n\t")
     return t.encode("utf-8")
 
@@ -621,6 +676,63 @@ def patch_artdef(orig_bytes, template_map, exp_art_path=None):
         added += 1
     body = ET.tostring(root, encoding="unicode")
     return ('<?xml version="1.0" encoding="UTF-8" ?>\n' + body).encode("utf-8"), added
+
+
+# ======================================================================= BUILDING ART
+BUILDING_ART_TEMPLATES = {
+    "BUILDING_BA_HELIPAD": "BUILDING_HANGAR",
+    "BUILDING_BA_HELIFACTORY": "BUILDING_AIRPORT",
+    "BUILDING_BA_ADV_AIRCRAFT_FACTORY": "BUILDING_ELECTRONICS_FACTORY",
+    "BUILDING_BA_ADV_RUNWAY": "BUILDING_AIRPORT",
+    "BUILDING_BA_DRONE_CONTROL": "BUILDING_BROADCAST_CENTER",
+    "BUILDING_BA_TANK_FACTORY": "BUILDING_FACTORY",
+    "BUILDING_BA_JTF_BARRACKS": "BUILDING_BARRACKS",
+    "BUILDING_BA_DEFENSE_PLANT": "BUILDING_WORKSHOP",
+    "BUILDING_BA_MUNITIONS_COMPLEX": "BUILDING_FACTORY",
+    "BUILDING_BA_ARMS_CONSORTIUM": "BUILDING_POWER_PLANT",
+    "BUILDING_BA_RADAR_SCHOOL": "BUILDING_RESEARCH_LAB",
+    "BUILDING_BA_ROBOTICS_CENTER": "BUILDING_BROADCAST_CENTER",
+    "BUILDING_BA_TRADE_HUB": "BUILDING_MARKET",
+    "BUILDING_BA_FINANCIAL_CENTER": "BUILDING_BANK",
+    "BUILDING_BA_ECONOMIC_HUB": "BUILDING_STOCK_EXCHANGE",
+    "BUILDING_BA_CIVIL_DEFENSE_HQ": "BUILDING_STAR_FORT",
+    "BUILDING_BA_BUNKER_NETWORK": "BUILDING_CASTLE",
+    "BUILDING_BA_NAVAL_BASE": "BUILDING_SEAPORT",
+    "BUILDING_BA_NATIONAL_COMMAND": "BUILDING_MILITARY_ACADEMY",
+}
+
+
+def clone_building_elements(orig_bytes, templates):
+    root = ET.fromstring(orig_bytes)
+    col = None
+    for c in root.find("m_RootCollections").findall("Element"):
+        cn = c.find("m_CollectionName")
+        if cn is not None and cn.get("text") == "Building":
+            col = c
+            break
+    if col is None:
+        raise RuntimeError("Building collection not found")
+    existing = {e.find("m_Name").get("text"): e for e in col.findall("Element") if e.find("m_Name") is not None}
+    added = 0
+    new_elems = []
+    for new_id, tmpl in sorted(templates.items()):
+        if new_id in existing:
+            continue
+        src = existing.get(tmpl)
+        if src is None:
+            print("  building artdef: template missing", tmpl, "for", new_id)
+            continue
+        clone = copy.deepcopy(src)
+        clone.find("m_Name").set("text", new_id)
+        col.append(clone)
+        new_elems.append(clone)
+        added += 1
+    return root, new_elems, added
+
+
+def patch_building_artdef(orig_bytes):
+    root, _, added = clone_building_elements(orig_bytes, BUILDING_ART_TEMPLATES)
+    return ('<?xml version="1.0" encoding="UTF-8" ?>\n' + ET.tostring(root, encoding="unicode")).encode("utf-8"), added
 
 
 # ======================================================================= ZIP
@@ -742,10 +854,10 @@ def main():
         icon_index = atlas["indices"]
         for base in ("Base/Assets/UI/Icons/Icons_Units.xml", "Base/Platforms/Phone/Assets/UI/Icons/Icons_Units.xml", "Base/Platforms/Tablet/Assets/UI/Icons/Icons_Units.xml"):
             patched[base] = patch_icons_units(mainzip.read(base), icon_index)
-        vanilla_icons = load_vanilla_building_icons(mainzip)
+        bmap = json.load(open(os.path.join(ROOT, "build", "icons", "building_atlas_map.json"), encoding="utf-8"))["indices"]
         for base in ("Base/Assets/UI/Icons/Icons_Buildings.xml", "Base/Platforms/Phone/Assets/UI/Icons/Icons_Buildings.xml", "Base/Platforms/Tablet/Assets/UI/Icons/Icons_Buildings.xml"):
             if base in mainzip.namelist():
-                patched[base] = patch_icons_buildings(mainzip.read(base), vanilla_icons)
+                patched[base] = patch_icons_buildings(mainzip.read(base), bmap)
         # loading screen: don't list BA units as unique units of every civ
         for base in ("Base/Assets/UI/Civ6Common.lua", "Base/Platforms/Phone/Assets/UI/Civ6Common.lua", "Base/Platforms/Tablet/Assets/UI/Civ6Common.lua"):
             patched[base] = patch_civ6common_lua(mainzip.read(base))
@@ -756,10 +868,15 @@ def main():
         art_bytes, added = patch_artdef(orig_art, template_map, exp_art)
         patched["Base/ArtDefs/Units.artdef"] = art_bytes
         print("artdef: added %d unit elements, new size %.1f MB" % (added, len(art_bytes) / 1e6))
+        b_art_bytes, b_added = patch_building_artdef(mainzip.read("Base/ArtDefs/Buildings.artdef"))
+        patched["Base/ArtDefs/Buildings.artdef"] = b_art_bytes
+        print("building artdef: added %d building elements, new size %.1f KB" % (b_added, len(b_art_bytes) / 1e3))
     extra_files = {}
     icon_dir = os.path.join(ROOT, "build", "icons")
     for size in (80, 50, 38, 32, 22):
         extra_files["Base/Assets/UI/Icons/BA_Units%d.dds" % size] = open(os.path.join(icon_dir, "BA_Units%d.dds" % size), "rb").read()
+    for size in BUILDING_ATLAS_SIZES:
+        extra_files["Base/Assets/UI/Icons/BA_Buildings%d.dds" % size] = open(os.path.join(icon_dir, "BA_Buildings%d.dds" % size), "rb").read()
     # validate XML of patched files (Lua overrides are not XML)
     for k, v in patched.items():
         if not k.endswith(".lua"):

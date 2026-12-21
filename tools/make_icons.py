@@ -1,6 +1,9 @@
 """Build Civ VI style icon atlases (DDS) from the extracted Broken Arrow silhouettes.
 
-Atlas name: ICON_ATLAS_BA_UNITS   grid 8 x 9 (72 slots), index = roster order.
+Atlas name: ICON_ATLAS_BA_UNITS   grid 12 x 6 (72 slots), index = roster order.
+
+NOTE: dimensions must be multiples of 4 for DXT compression; 12 cols x 6 rows keeps
+all icon sizes (80/50/38/32/22) block-aligned (8 x 9 broke 50/38/22 atlases).
 Sizes: 80 px (BC3/DXT5, full alpha) and 50/38/32/22 px (BC1/DXT1, 1-bit alpha) to
 stay inside the overlay.zip byte budget.
 """
@@ -18,7 +21,7 @@ import roster as RO  # noqa: E402
 ROOT = os.path.dirname(HERE)
 SRC = os.path.join(ROOT, "reference", "broken_arrow", "icons")
 OUT = os.path.join(ROOT, "build", "icons")
-COLS, ROWS = 8, 9
+COLS, ROWS = 12, 6
 SIZES = [(80, "DXT5"), (50, "DXT1"), (38, "DXT1"), (32, "DXT1"), (22, "DXT1")]
 
 

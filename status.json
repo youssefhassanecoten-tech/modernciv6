@@ -1,7 +1,7 @@
 {
- "phase": "Build 7 (PC): standard Civ VI PC mod builder (build/modernCIV + zip), 80 units with Ranged MG line, SQLite-validated; GitHub repo initialized",
- "pct": 97,
- "note": "PC mod generated; first-run test in desktop Civ VI pending (no PC install here); phone overlay rebuilt locally but not pushed (phone away)",
+ "phase": "Build 8: icon-atlas grid fix (DXT block-aligned 12x6) + 19 custom building icons/artdefs + SPG/MLRS data rework + full building refits & different unit art rigs",
+ "pct": 98,
+ "note": "phone overlay rebuilt (pad 1.59MB left); releases updating: phone v0.4.0, PC v0.3.0; scripts/improvements & new-mesh art pending",
  "checks": [
   [
    "design",
@@ -166,7 +166,11 @@
   [
    "15:16:34",
    "Build 7 (PC): standard Civ VI PC mod builder (build/modernCIV + zip), 80 units with Ranged MG line, SQLite-validated; GitHub repo initialized (97%) PC mod generated; first-run test in desktop Civ VI pending (no PC install here); phone overlay rebuilt locally but not pushed (phone away)"
+  ],
+  [
+   "16:29:58",
+   "Build 8: icon-atlas grid fix (DXT block-aligned 12x6) + 19 custom building icons/artdefs + SPG/MLRS data rework + full building refits & different unit art rigs (98%) phone overlay rebuilt (pad 1.59MB left); releases updating: phone v0.4.0, PC v0.3.0; scripts/improvements & new-mesh art pending"
   ]
  ],
- "updated": "2026-12-21T15:16:34"
+ "updated": "2026-12-21T16:29:58"
 }

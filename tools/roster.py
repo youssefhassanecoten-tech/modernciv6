@@ -48,6 +48,18 @@ AERIAL_LINK = [A_DLA1, A_DLA2, A_DLA3]
 S_AI = ["UNITAI_EXPLORE", "UNITTYPE_SIEGE_SUPPORT"]
 
 
+# Era of each tech used by our roster (for building production-discount modifiers).
+TECH_ERA = {
+    "TECH_STEEL": "ERA_MODERN", "TECH_REPLACEABLE_PARTS": "ERA_MODERN", "TECH_COMBUSTION": "ERA_MODERN",
+    "TECH_FLIGHT": "ERA_MODERN", "TECH_RADIO": "ERA_MODERN", "TECH_CHEMISTRY": "ERA_MODERN",
+    "TECH_PLASTICS": "ERA_ATOMIC", "TECH_ADVANCED_BALLISTICS": "ERA_ATOMIC", "TECH_COMBINED_ARMS": "ERA_ATOMIC",
+    "TECH_SYNTHETIC_MATERIALS": "ERA_ATOMIC", "TECH_COMPUTERS": "ERA_ATOMIC", "TECH_ROCKETRY": "ERA_ATOMIC",
+    "TECH_ADVANCED_FLIGHT": "ERA_ATOMIC",
+    "TECH_ROBOTICS": "ERA_INFORMATION", "TECH_COMPOSITES": "ERA_INFORMATION", "TECH_GUIDANCE_SYSTEMS": "ERA_INFORMATION",
+    "TECH_SATELLITES": "ERA_INFORMATION", "TECH_LASERS": "ERA_INFORMATION", "TECH_STEALTH_TECHNOLOGY": "ERA_INFORMATION",
+}
+
+
 def _u(fac, key, name, icon, role, tier, **kw):
     code = "US" if fac == USA else "RU"
     d = dict(id="UNIT_BA_%s_%s" % (code, key), faction=fac, key=key, name=name, icon=icon,
@@ -88,7 +100,7 @@ def build_roster():
         for i, (cs, rc, cost, maint, mv) in enumerate(light_stats):
             add(_u(fac, "LIGHT_%d" % (i + 1), names[i], icons[i], "light_tank", i + 1,
                    tech=techs3[i], cost=cost, maint=maint, moves=mv, cs=cs, rc=rc, range=1, sight=3,
-                   promo="PROMOTION_CLASS_BA_LIGHT_TANK", art="UNIT_MODERN_ARMOR",
+                   promo="PROMOTION_CLASS_BA_LIGHT_TANK", art="UNIT_TANK",
                    abilities=[A_LIGHT] + GROUND_LINK,
                    tags=["CLASS_LIGHT_CAVALRY", "CLASS_BA_TANK", "CLASS_BA_LIGHT_TANK"],
                    ai=["UNITAI_COMBAT", "UNITAI_EXPLORE", "UNITTYPE_MELEE", "UNITTYPE_CAVALRY", "UNITTYPE_LAND_COMBAT"],
@@ -101,7 +113,7 @@ def build_roster():
         for i, (cs, rc, cost, maint, mv) in enumerate(arm_stats):
             add(_u(fac, "ARMORED_%d" % (i + 1), names[i], icons[i], "armored", i + 1,
                    tech=techs3[i], cost=cost, maint=maint, moves=mv, cs=cs, rc=rc, range=1,
-                   promo="PROMOTION_CLASS_BA_ARMORED", art="UNIT_MODERN_ARMOR",
+                   promo="PROMOTION_CLASS_BA_ARMORED", art="UNIT_MECHANIZED_INFANTRY",
                    abilities=[A_ARMORED, A_INFANTRY_SCREEN] + GROUND_LINK,
                    tags=["CLASS_HEAVY_CAVALRY", "CLASS_BA_TANK", "CLASS_BA_ARMORED_VEHICLE"],
                    ai=["UNITAI_COMBAT", "UNITTYPE_MELEE", "UNITTYPE_CAVALRY", "UNITTYPE_LAND_COMBAT"],
@@ -111,8 +123,8 @@ def build_roster():
     inf_stats = [(75, 430, 6, 2), (88, 650, 8, 3)]
     inf_techs = ["TECH_REPLACEABLE_PARTS", "TECH_SATELLITES"]
     for fac, names, icons, arts in (
-        (USA, ["US Army Riflemen", "US Marines"], ["US_CAV_RIFLEMEN", "US_MARINES"], ["UNIT_INFANTRY", "UNIT_MECHANIZED_INFANTRY"]),
-        (RU, ["Motostrelki", "VDV Air Assault"], ["RU_MOTOSTRELKI", "RU_VDV_ASAULT"], ["UNIT_INFANTRY", "UNIT_MECHANIZED_INFANTRY"]),
+        (USA, ["US Army Riflemen", "US Marines"], ["US_CAV_RIFLEMEN", "US_MARINES"], ["UNIT_INFANTRY", "UNIT_INFANTRY"]),
+        (RU, ["Motostrelki", "VDV Air Assault"], ["RU_MOTOSTRELKI", "RU_VDV_ASAULT"], ["UNIT_INFANTRY", "UNIT_INFANTRY"]),
     ):
         for i, (cs, cost, maint, mv) in enumerate(inf_stats):
             add(_u(fac, "INF_%d" % (i + 1), names[i], icons[i], "infantry", i + 1,
@@ -205,7 +217,8 @@ def build_roster():
                    upgrade=("UNIT_BA_%s_SAM_2" % ("US" if fac == USA else "RU")) if i == 0 else None))
 
     # =============================================================== SPG (tube artillery)
-    spg = [(58, 86, 2, 450, 6, 2), (66, 98, 2, 560, 7, 3), (72, 112, 3, 660, 8, 3)]
+    # SPG = single-target specialist (full Bombard, move & fire); MLRS = area barrage, half Bombard + Siege Setup.
+    spg = [(58, 100, 2, 450, 6, 2), (66, 116, 2, 560, 7, 3), (72, 134, 3, 660, 8, 3)]
     art_techs3 = ["TECH_STEEL", "TECH_COMBINED_ARMS", "TECH_GUIDANCE_SYSTEMS"]
     for fac, names, icons in (
         (USA, ["M109A6 Paladin", "M109A7 Paladin", "M1299 ERCA"], ["US_M109_PALADIN", "US_M109_PALADIN", "US_M109_IRON_THUNDER"]),
@@ -220,7 +233,7 @@ def build_roster():
                    upgrade=("UNIT_BA_%s_SPG_%d" % ("US" if fac == USA else "RU", i + 2)) if i < 2 else None))
 
     # =============================================================== MLRS (rocket artillery)
-    mlrs = [(54, 92, 3, 470, 6, 2), (62, 104, 3, 580, 7, 3), (70, 118, 4, 680, 8, 3)]
+    mlrs = [(54, 46, 3, 470, 6, 2), (62, 52, 3, 580, 7, 3), (70, 59, 4, 680, 8, 3)]
     for fac, names, icons in (
         (USA, ["M270 MLRS", "M270A1 MLRS", "M270A2 GMLRS"], ["US_M270A1", "US_M270A1", "US_M270A2"]),
         (RU, ["BM-21 Grad", "BM-30 Smerch", "9K512 Uragan-1M"], ["RU_BM_21", "RU_BM_30", "RU_URAGAN_1M"]),
@@ -231,14 +244,15 @@ def build_roster():
             add(_u(fac, "MLRS_%d" % (i + 1), names[i], icons[i], "mlrs", i + 1,
                    tech=art_techs3[i], cost=cost, maint=maint, moves=mv, cs=cs, bombard=bmb, range=rng,
                    promo="PROMOTION_CLASS_SIEGE", art="UNIT_ROCKET_ARTILLERY",
-                   abilities=[A_INFO_MLRS] + AERIAL_LINK, tags=["CLASS_SIEGE", "CLASS_BA_ARTILLERY"],
+                   abilities=[A_INFO_MLRS] + AERIAL_LINK,
+                   tags=["CLASS_SIEGE", "CLASS_SIEGE_SETUP", "CLASS_BA_ARTILLERY"],
                    ai=["UNITAI_COMBAT", "UNITTYPE_LAND_COMBAT", "UNITTYPE_RANGED", "UNITTYPE_SIEGE"],
                    upgrade=("UNIT_BA_%s_MLRS_%d" % ("US" if fac == USA else "RU", i + 2)) if i < 2 else None))
 
     # =============================================================== RECON / DRONES
     for fac, name, icon in ((USA, "Humvee GMV", "US_HUMVEE_GMV"), (RU, "GAZ Tigr", "RU_GAZ_TIGR")):
         add(_u(fac, "RECON_1", name, icon, "recon", 1, tech="TECH_FLIGHT", cost=360, maint=4,
-               moves=4, cs=46, sight=4, promo="PROMOTION_CLASS_RECON", art="UNIT_MOBILE_SAM",
+               moves=4, cs=46, sight=4, promo="PROMOTION_CLASS_RECON", art="UNIT_SUPPLY_CONVOY",
                abilities=[A_INFO_RECON], tags=["CLASS_RECON", "CLASS_REVEAL_STEALTH", "CLASS_BA_RECON", "CLASS_BA_DRONE_T1"],
                ai=["UNITAI_EXPLORE", "UNITTYPE_SIEGE_SUPPORT"],
                upgrade="UNIT_BA_%s_DRONE_2" % ("US" if fac == USA else "RU")))
