@@ -1,7 +1,7 @@
 {
- "phase": "All queued started: 7 CAD models (HIMARS/MBT/IFV/AH/Fighter/Bunker/Helipad) all exported; PC MLRS barrage/burn script wired; PC release v0.3.2",
+ "phase": "Standalone modernCIV.apk built (rebranded + resigned, label modernCIV, new icons) in release/modernCIV; 7 CAD models exported; PC MLRS script live in v0.3.2",
  "pct": 99,
- "note": "phone QA/tabs/composite attacks/airlift-bunker-launchpad scripts/asset cook + PC game test still open",
+ "note": "remaining are device/game-install dependent: PC Civ VI/AssetEditor cooking+test for new models/scripts, phone QA/tabs/composite attacks, Netflix SDK check on re-signed APK",
  "checks": [
   [
    "design",
@@ -186,7 +186,11 @@
   [
    "17:44:06",
    "All queued started: 7 CAD models (HIMARS/MBT/IFV/AH/Fighter/Bunker/Helipad) all exported; PC MLRS barrage/burn script wired; PC release v0.3.2 (99%) phone QA/tabs/composite attacks/airlift-bunker-launchpad scripts/asset cook + PC game test still open"
+  ],
+  [
+   "17:57:57",
+   "Standalone modernCIV.apk built (rebranded + resigned, label modernCIV, new icons) in release/modernCIV; 7 CAD models exported; PC MLRS script live in v0.3.2 (99%) remaining are device/game-install dependent: PC Civ VI/AssetEditor cooking+test for new models/scripts, phone QA/tabs/composite attacks, Netflix SDK check on re-signed APK"
   ]
  ],
- "updated": "2026-12-21T17:44:06"
+ "updated": "2026-12-21T17:57:57"
 }

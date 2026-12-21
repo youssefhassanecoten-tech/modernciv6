@@ -112,6 +112,13 @@ python tools\cad\stl_preview.py build\cad
 & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools\cad\blender_export_building.py -- helipad
 ```
 
+## Standalone `modernCIV` bundle (local, `release\modernCIV\`)
+
+* `modernCIV.apk` — rebranded + re-signed APK (app label **modernCIV**, new launcher icons; same package id `com.netflix.NGP.Civilization6` v1.2.5-netflix; signed with the new `modernCIV` key). Built from the original `Civ VI.apk` with apktool 3.0.3 + zipalign + apksigner.
+* `overlay.zip` — latest modded overlay (22,129,130 bytes).
+* `SHA256.txt`, `INSTALL.txt` (must uninstall the original Netflix Civ VI first because of the signature change; OBB folder + overlay.zip required; Netflix SDK signature check on the re-signed build is NOT device-tested yet).
+* Kept local only (not uploaded to public GitHub; contains the full game APK).
+
 ## PC install
 
 Copy `build\modernCIV` to `Documents\My Games\Sid Meier's Civilization VI\Mods\`,
